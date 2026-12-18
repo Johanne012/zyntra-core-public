@@ -67,18 +67,38 @@ alter table directory_private.service_listings enable row level security;
 
 revoke all on all tables in schema directory_private from public, anon, authenticated;
 revoke all on all sequences in schema directory_private from public, anon, authenticated;
+grant usage on schema directory_private to anon, authenticated;
+
+create policy categories_public_active_read
+on directory_private.service_categories for select to anon, authenticated
+using (is_active = true);
+create policy profiles_public_published_read
+on directory_private.provider_profiles for select to anon, authenticated
+using (profile_status = 'published');
+create policy listings_public_published_read
+on directory_private.service_listings for select to anon, authenticated
+using (listing_status = 'published');
+
+-- Column-level grants prevent exposure of owner_user_id and non-public fields.
+grant select (id, slug, name_en, description_en, display_order, is_active)
+on directory_private.service_categories to anon, authenticated;
+grant select (id, slug, display_name, summary, country_code, region, languages, profile_status)
+on directory_private.provider_profiles to anon, authenticated;
+grant select (id, provider_id, category_id, slug, title, description, delivery_mode,
+  service_area_country_codes, listing_status, trust_label, published_at)
+on directory_private.service_listings to anon, authenticated;
 
 -- Public views expose only explicitly approved fields. Base tables remain in a
 -- non-exposed schema and are not granted to browser roles.
 create or replace view public.directory_categories
-with (security_barrier = true)
+with (security_barrier = true, security_invoker = true)
 as
 select id, slug, name_en, description_en, display_order
 from directory_private.service_categories
 where is_active = true;
 
 create or replace view public.directory_listings
-with (security_barrier = true)
+with (security_barrier = true, security_invoker = true)
 as
 select
   l.id as listing_id,
