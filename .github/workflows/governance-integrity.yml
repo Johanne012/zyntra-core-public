@@ -30,6 +30,10 @@ jobs:
           node --check apps/web/app.js
           test -s database/changes/provider-self-service-v1.sql
           test -s database/changes/provider-input-validation-v1.sql
+          test -s database/changes/listing-reporting-v1.sql
+          test -s database/changes/listing-report-rate-limit-v1.sql
+          test -s database/tests/listing-reporting-assertions.sql
+          test -s database/tests/listing-report-rate-limit-assertions.sql
           test -s database/tests/provider-self-service-assertions.sql
           test -s apps/web/index.html
           test -s apps/web/styles.css
