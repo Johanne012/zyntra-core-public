@@ -14,7 +14,10 @@ module.exports=async function handler(req,res){
  if(req.method==="OPTIONS"){res.statusCode=204;return res.end()}
  if(req.method!=="GET"&&!sameOrigin(req))return send(res,403,{error:"Invalid request origin"});
  if(!c[ACCESS]&&!c[REFRESH])return send(res,401,{error:"Authentication required"});
- let token=c[ACCESS]||await refresh(c,res); if(!token){if(c[REFRESH])clearCookies(res);return send(res,401,{error:"Session expired"});}
+ let refreshed=false;
+ let token=c[ACCESS];
+ if(!token&&c[REFRESH]){token=await refresh(c,res);refreshed=!!token;}
+ if(!token){if(c[REFRESH])clearCookies(res);return send(res,401,{error:"Session expired"});}
  let path,method=req.method,payload;
  try{
   if(rpc){if(method!=="POST"||!RPCS.has(rpc))return send(res,404,{error:"Operation not allowed"});payload=await body(req);path="/rest/v1/rpc/"+rpc;}
@@ -28,7 +31,10 @@ module.exports=async function handler(req,res){
  }catch{return send(res,400,{error:"Invalid request"})}
  async function call(access){const h={apikey:SUPABASE_KEY,Authorization:"Bearer "+access,"Content-Type":"application/json",Prefer:"return=representation"};return fetch(SUPABASE_URL+path,{method,headers:h,body:payload===undefined?undefined:JSON.stringify(payload)})}
  let r=await call(token);
- if(r.status===401){const next=await refresh(c,res);if(next){token=next;r=await call(token)}else clearCookies(res)}
+ if(r.status===401&&!refreshed){
+  const next=await refresh(c,res);
+  if(next){refreshed=true;token=next;r=await call(token)}else clearCookies(res);
+ } else if(r.status===401&&refreshed) clearCookies(res);
  const raw=await r.text();let result=null;try{result=raw?JSON.parse(raw):null}catch{result={error:"Invalid upstream response"}}
  return send(res,r.status,r.ok?{data:result,error:null}:{data:null,error:{message:result?.message||result?.hint||"Database request failed",code:result?.code||null}});
 };
