@@ -26,7 +26,10 @@ try {
   assert.equal(cookies.length,2);
   assert.ok(cookies.every(x=>/HttpOnly/.test(x)&&/Secure/.test(x)&&/SameSite=Lax/.test(x)));
   assert.doesNotMatch(res.body,/access-test-token|refresh-test-token/);
-  assert.match(calls[0].url,/grant_type=password/);
+  const signupUrl=new URL(calls[0].url);
+  const callbackUrl=new URL(signupUrl.searchParams.get("redirect_to"));
+  assert.equal(callbackUrl.pathname,"/api/auth");
+  assert.equal(callbackUrl.searchParams.get("action"),"callback");
  }
  {
   calls=[];
