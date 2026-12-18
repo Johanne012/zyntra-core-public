@@ -22,3 +22,8 @@ select
   has_table_privilege('anon', 'public.directory_listings', 'SELECT') as anon_can_read_listings_view,
   (select count(*) from public.directory_categories) as active_category_count,
   (select count(*) from public.directory_listings) as published_listing_count;
+
+select
+  has_column_privilege('anon', 'directory_private.service_categories', 'slug', 'SELECT') as anon_can_read_category_slug,
+  has_column_privilege('anon', 'directory_private.provider_profiles', 'display_name', 'SELECT') as anon_can_read_public_provider_name,
+  has_column_privilege('anon', 'directory_private.provider_profiles', 'owner_user_id', 'SELECT') as anon_can_read_private_owner_id;
