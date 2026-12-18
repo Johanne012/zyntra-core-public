@@ -1,7 +1,6 @@
 "use strict";
 const crypto = require("node:crypto");
-const SUPABASE_URL = "https://vsyoxjdjojmyopiwpovf.supabase.co";
-const SUPABASE_KEY = "sb_publishable_B9-u2zdu9wClCrwMryL__g_8vJD2eWt";
+const { supabaseUrl: SUPABASE_URL, supabasePublishableKey: SUPABASE_KEY } = require("../config.js");
 const ACCESS = "zyntra_at";
 const REFRESH = "zyntra_rt";
 const PKCE = "zyntra_pkce";
