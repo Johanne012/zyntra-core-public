@@ -28,6 +28,9 @@ jobs:
           set -euo pipefail
           node --check apps/web/config.js
           node --check apps/web/app.js
+          test -s database/changes/provider-self-service-v1.sql
+          test -s database/changes/provider-input-validation-v1.sql
+          test -s database/tests/provider-self-service-assertions.sql
           test -s apps/web/index.html
           test -s apps/web/styles.css
           ! grep -R -E 'service_role|sb_secret_' apps/web
