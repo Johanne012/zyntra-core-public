@@ -1,0 +1,44 @@
+name: Governance integrity
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+jobs:
+  governance-integrity:
+    name: governance-integrity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch exact event ref without third-party actions
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "${GITHUB_REF}"
+          git checkout --detach FETCH_HEAD
+      - name: Verify required governance artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          required=(
+            README.md
+            SECURITY.md
+            CONTRIBUTING.md
+            docs/governance/PROJECT-CHARTER.md
+            docs/governance/ACCEPTANCE-GATES.md
+            docs/governance/DECISION-LOG.md
+            docs/technology/REGISTRY.md
+            .github/pull_request_template.md
+          )
+          for file in "${required[@]}"; do
+            test -s "$file" || { echo "Missing or empty required file: $file"; exit 1; }
+          done
+          grep -Fq 'No candidates have been evaluated or approved' docs/technology/REGISTRY.md
+          grep -Fq 'No Git history' docs/governance/PROJECT-CHARTER.md
+          echo "Governance integrity checks passed for ${GITHUB_SHA}."
