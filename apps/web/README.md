@@ -7,7 +7,7 @@ Dependency-light, mobile-first directory UI connected to the dedicated Supabase 
 - Account UI loads the pinned official `@supabase/supabase-js@2.120.1` ESM build from jsDelivr.
 - Uses only the Supabase publishable key in `config.js`. Never put a service-role or secret key in browser code.
 - Auth sessions are persisted by supabase-js in browser storage. This is an MVP tradeoff; before production, prefer a server-rendered/BFF session design with secure, HttpOnly cookies and a restrictive CSP.
-- Email confirmation remains controlled by Supabase Auth project settings. Do not disable it for convenience.
+- Email confirmation remains controlled by Supabase Auth project settings. Do not disable it for convenience. Before deployment, set the Auth Site URL and allowed redirect URLs to the actual application origin; this repository has no public deployment URL yet.
 - Arabic RTL and English LTR are supported.
 
 ## Provider self-service
