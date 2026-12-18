@@ -35,6 +35,7 @@ jobs:
           test -s database/tests/listing-reporting-assertions.sql
           test -s database/tests/listing-report-rate-limit-assertions.sql
           test -s database/tests/provider-self-service-assertions.sql
+          test -s docs/operations/DEPLOYMENT-STATUS.md
           test -s apps/web/index.html
           test -s apps/web/styles.css
           ! grep -R -E 'service_role|sb_secret_' apps/web
