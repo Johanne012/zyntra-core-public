@@ -22,6 +22,15 @@ jobs:
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git fetch --no-tags --depth=1 origin "${GITHUB_REF}"
           git checkout --detach FETCH_HEAD
+      - name: Validate static directory application JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check apps/web/config.js
+          node --check apps/web/app.js
+          test -s apps/web/index.html
+          test -s apps/web/styles.css
+          ! grep -R -E 'service_role|sb_secret_' apps/web
       - name: Verify required governance, discovery, and security artifacts
         shell: bash
         run: |
