@@ -12,7 +12,7 @@ assert.match(auth,/grant_type=password/);
 assert.match(data,/const TABLES=new Set\(\["my_provider_profiles","my_service_listings"\]\)/);
 assert.match(data,/const RPCS=new Set\(\["submit_listing_report","moderate_directory_entity","moderation_queue","moderation_audit_queue","resolve_listing_report"\]\)/);
 assert.match(data,/Authorization:"Bearer "\+access/);
-assert.match(data,/if\(!sameOrigin\(req\)\)/);
+assert.match(data,/req.method!=="GET"&&!sameOrigin\(req\)/);
 assert.doesNotMatch(client,/localStorage|sessionStorage|supabase-js/);
 assert.match(app,/createZyntraBffClient/);
 assert.doesNotMatch(app,/cdn\.jsdelivr\.net\/npm\/@supabase/);
