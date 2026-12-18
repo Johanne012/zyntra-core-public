@@ -9,7 +9,7 @@ class Query {
  eq(field,value){this.params.set(field,String(value));return this;}
  update(payload){this.method="PATCH";this.payload=payload;return this;}
  insert(payload){this.method="POST";this.payload=payload;return this;}
- then(resolve,reject){const q=new URLSearchParams(this.params);q.set("table",this.table);return request("/api/data?"+q.toString(),{method:this.method,body:this.payload===undefined?undefined:JSON.stringify(this.payload)}).then(x=>resolve?resolve(x):x,reject);}
+ then(resolve,reject){const q=new URLSearchParams(this.params);q.set("table",this.table);return request("/api/data?"+q.toString(),{method:this.method,body:this.payload===undefined?undefined:JSON.stringify(this.payload)}).then(x=>{const normalized=x.error?x:{data:x.data?.data??x.data,error:x.data?.error??null};return resolve?resolve(normalized):normalized;},reject);}
 }
 window.createZyntraBffClient=()=>({
  from(table){return new Query(table);},
