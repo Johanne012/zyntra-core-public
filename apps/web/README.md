@@ -18,7 +18,9 @@ Dependency-light, mobile-first directory UI connected to the dedicated Supabase 
 - Public discovery reads only published profiles and listings.
 
 ## Limits
-No payments, wallets, escrow, messaging, reviews, identity verification, or public deployment. Contact handoff, moderation operations, account deletion and recovery UX remain follow-up work.
+No payments, wallets, escrow, messaging, reviews, or identity verification. Contact handoff, moderation operations, account deletion and recovery UX remain follow-up work.
+
+A Vercel deployment exists on the protected production target and requires the team's SSO; it is not a public launch. Supabase Auth Site URL and redirect allow-list still need configuration and verification before real signup can be considered ready. See `docs/operations/DEPLOYMENT-STATUS.md`.
 
 The config points to ZYNTRA Staging, not the business database or production. Serve over HTTP(S), not `file://`.
 
