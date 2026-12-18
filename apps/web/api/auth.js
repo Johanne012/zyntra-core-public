@@ -5,7 +5,7 @@ const ACCESS = "zyntra_at";
 const REFRESH = "zyntra_rt";
 const PKCE = "zyntra_pkce";
 const COOKIE = "Path=/; HttpOnly; Secure; SameSite=Lax";
-function cookies(req) { return Object.fromEntries((req.headers.cookie || "").split(";").map(x => x.trim()).filter(Boolean).map(x => { const i=x.indexOf("="); return [x.slice(0,i), decodeURIComponent(x.slice(i+1))]; })); }
+function cookies(req) { return Object.fromEntries((req.headers.cookie || "").split(";").map(x => x.trim()).filter(Boolean).map(x => { const i=x.indexOf("="); try { return [x.slice(0,i), decodeURIComponent(x.slice(i+1))]; } catch { return [x.slice(0,i), ""]; } })); }
 function setSession(res, data) {
   const age = Math.max(60, Number(data.expires_in || 3600));
   res.setHeader("Set-Cookie", [
@@ -84,8 +84,13 @@ module.exports=async function handler(req,res) {
   }
   if(action==="logout") {
     const c=cookies(req);
-    if(c[ACCESS]) await supa("/auth/v1/logout","POST",{},c[ACCESS]);
-    clearSession(res); return send(res,200,{ok:true});
+    let token=c[ACCESS];
+    let revoked=token?await supa("/auth/v1/logout","POST",{},token):null;
+    if((!revoked || !revoked.ok) && c[REFRESH]) {
+      const renewed=await supa("/auth/v1/token?grant_type=refresh_token","POST",{refresh_token:c[REFRESH]});
+      if(renewed.ok && renewed.data.access_token) { token=renewed.data.access_token; revoked=await supa("/auth/v1/logout","POST",{},token); }
+    }
+    clearSession(res); return send(res,200,{ok:true,revoked:!!(revoked && revoked.ok)});
   }
   return send(res,404,{error:"Unknown action"});
 };
