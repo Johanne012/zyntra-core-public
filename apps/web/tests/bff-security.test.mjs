@@ -10,6 +10,10 @@ const moderationHtml=readFileSync(new URL("../moderation.html",import.meta.url),
 assert.match(auth,/HttpOnly; Secure; SameSite=Lax/);
 assert.match(auth,/function sameOrigin/);
 assert.match(auth,/grant_type=refresh_token/);
+assert.match(auth,/grant_type=pkce/);
+assert.match(auth,/code_challenge_method:"s256"/);
+assert.match(auth,/function appendCookie/);
+assert.match(auth,/Max-Age=86400/);
 assert.match(auth,/grant_type=password/);
 assert.match(data,/const TABLES=new Set\(\["my_provider_profiles","my_service_listings"\]\)/);
 assert.match(data,/const RPCS=new Set\(\["submit_listing_report","moderate_directory_entity","moderation_queue","moderation_audit_queue","resolve_listing_report"\]\)/);
