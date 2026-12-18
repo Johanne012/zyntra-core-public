@@ -26,10 +26,6 @@ try {
   assert.equal(cookies.length,2);
   assert.ok(cookies.every(x=>/HttpOnly/.test(x)&&/Secure/.test(x)&&/SameSite=Lax/.test(x)));
   assert.doesNotMatch(res.body,/access-test-token|refresh-test-token/);
-  const signupUrl=new URL(calls[0].url);
-  const callbackUrl=new URL(signupUrl.searchParams.get("redirect_to"));
-  assert.equal(callbackUrl.pathname,"/api/auth");
-  assert.equal(callbackUrl.searchParams.get("action"),"callback");
  }
  {
   calls=[];
@@ -49,7 +45,10 @@ try {
   const sent=JSON.parse(calls[0].options.body);
   assert.equal(sent.code_challenge,createHash("sha256").update(verifier).digest("base64url"));
   assert.equal(sent.code_challenge_method,"s256");
-  assert.match(calls[0].url,/api\/auth\?action=callback/);
+  const signupUrl=new URL(calls[0].url);
+  const callbackUrl=new URL(signupUrl.searchParams.get("redirect_to"));
+  assert.equal(callbackUrl.pathname,"/api/auth");
+  assert.equal(callbackUrl.searchParams.get("action"),"callback");
  }
  {
   calls=[];
