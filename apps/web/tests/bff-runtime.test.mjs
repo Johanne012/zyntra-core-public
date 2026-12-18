@@ -97,8 +97,28 @@ try {
   assert.ok(res.headers["Set-Cookie"].every(x=>/Max-Age=0/.test(x)));
  }
  {
+  calls=[];
+  let step=0;
+  globalThis.fetch=async(url,options)=>{calls.push({url:String(url),options});step++;if(step===1)return json({error:"expired"},401);if(step===2)return json({access_token:"access-new",refresh_token:"refresh-new",expires_in:3600});return json({},200);};
   const res=response();
-  await data(request("GET",{table:"my_provider_profiles"},{cookie:""}),res);
+  await auth(request("POST",{action:"logout"},{origin:"https://preview.example",host:"preview.example","x-forwarded-proto":"https",cookie:"zyntra_at=expired; zyntra_rt=refresh-old"},{}),res);
+  assert.equal(res.statusCode,200);
+  assert.equal(calls.length,3);
+  assert.match(calls[1].url,/grant_type=refresh_token/);
+  assert.match(calls[2].url,/auth\/v1\/logout/);
+  assert.equal(JSON.parse(res.body).revoked,true);
+  assert.ok(res.headers["Set-Cookie"].every(x=>/Max-Age=0/.test(x)));
+ }
+ {
+  globalThis.fetch=async()=>json({user:null});
+  const res=response();
+  await auth(request("GET",{action:"session"},{cookie:"zyntra_at=%E0%A4%A"}),res);
+  assert.equal(res.statusCode,200);
+  assert.equal(JSON.parse(res.body).user,null);
+ }
+ {
+  const res=response();
+  await data(request("GET",{table:"my_provider_profiles"},{cookie:"zyntra_at=%E0%A4%A"}),res);
   assert.equal(res.statusCode,401);
  }
 } finally { globalThis.fetch=originalFetch; }
