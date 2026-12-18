@@ -89,6 +89,17 @@ try {
  }
  {
   calls=[];
+  let step=0;
+  globalThis.fetch=async(url,options)=>{calls.push({url:String(url),options});step++;if(step===1)return json({access_token:"access-fresh",refresh_token:"refresh-rotated",expires_in:3600});return json({message:"token rejected"},401);};
+  const res=response();
+  await data(request("GET",{table:"my_provider_profiles"},{cookie:"zyntra_rt=refresh-original"}),res);
+  assert.equal(res.statusCode,401);
+  assert.equal(calls.length,2,"a rotated refresh token must not be reused");
+  assert.match(calls[0].url,/grant_type=refresh_token/);
+  assert.ok(res.headers["Set-Cookie"].every(x=>/Max-Age=0/.test(x)));
+ }
+ {
+  calls=[];
   globalThis.fetch=async(url,options)=>{calls.push({url:String(url),options});return json({ok:true});};
   const res=response();
   await auth(request("POST",{action:"logout"},{origin:"https://preview.example",host:"preview.example","x-forwarded-proto":"https",cookie:"zyntra_at=valid-access"}),res);
