@@ -1,8 +1,10 @@
 "use strict";
+const crypto = require("node:crypto");
 const SUPABASE_URL = "https://vsyoxjdjojmyopiwpovf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_B9-u2zdu9wClCrwMryL__g_8vJD2eWt";
 const ACCESS = "zyntra_at";
 const REFRESH = "zyntra_rt";
+const PKCE = "zyntra_pkce";
 const COOKIE = "Path=/; HttpOnly; Secure; SameSite=Lax";
 function cookies(req) { return Object.fromEntries((req.headers.cookie || "").split(";").map(x => x.trim()).filter(Boolean).map(x => { const i=x.indexOf("="); return [x.slice(0,i), decodeURIComponent(x.slice(i+1))]; })); }
 function setSession(res, data) {
@@ -13,6 +15,9 @@ function setSession(res, data) {
   ]);
 }
 function clearSession(res) { res.setHeader("Set-Cookie", [`${ACCESS}=; ${COOKIE}; Max-Age=0`, `${REFRESH}=; ${COOKIE}; Max-Age=0`]); }
+function setPkce(res, verifier) { res.setHeader("Set-Cookie", PKCE+"="+encodeURIComponent(verifier)+"; "+COOKIE+"; Max-Age=600"); }
+function clearPkce(res) { res.setHeader("Set-Cookie", PKCE+"=; "+COOKIE+"; Max-Age=0"); }
+function redirect(res, location) { res.statusCode=303; res.setHeader("Location",location); res.setHeader("Cache-Control","no-store"); res.setHeader("Referrer-Policy","no-referrer"); res.end(); }
 function sameOrigin(req) {
   const origin=req.headers.origin;
   if (!origin) return false;
@@ -33,6 +38,14 @@ module.exports=async function handler(req,res) {
   res.setHeader("Vary","Origin");
   const action=String(req.query.action||"");
   if(req.method==="OPTIONS"){res.statusCode=204;return res.end();}
+  if(action==="callback" && req.method==="GET") {
+    const code=typeof req.query.code==="string"?req.query.code:"";
+    const verifier=cookies(req)[PKCE];
+    if(!/^[A-Za-z0-9._~-]{10,512}$/.test(code) || !verifier || verifier.length<43 || verifier.length>128) { clearPkce(res); return redirect(res,"/?auth=error"); }
+    const exchanged=await supa("/auth/v1/token?grant_type=pkce","POST",{auth_code:code,code_verifier:verifier});
+    if(!exchanged.ok || !exchanged.data.access_token || !exchanged.data.refresh_token) { clearPkce(res); return redirect(res,"/?auth=error"); }
+    setSession(res,exchanged.data); clearPkce(res); return redirect(res,"/?auth=confirmed");
+  }
   if(action==="session" && req.method==="GET") {
     const c=cookies(req);
     if(c[ACCESS]) {
@@ -54,10 +67,13 @@ module.exports=async function handler(req,res) {
   let body; try { body=await readBody(req); } catch { return send(res,400,{error:"Invalid request"}); }
   if(action==="signup") {
     if(typeof body.email!=="string" || typeof body.password!=="string" || body.password.length<8) return send(res,400,{error:"Invalid credentials"});
-    const redirectTo=new URL("/",`https://${req.headers.host}`).toString();
-    const r=await supa("/auth/v1/signup?redirect_to="+encodeURIComponent(redirectTo),"POST",{email:body.email,password:body.password});
-    if(!r.ok) return send(res,r.status,{error:r.data.msg||r.data.message||"Signup failed"});
-    if(r.data.access_token && r.data.refresh_token) setSession(res,r.data);
+    const verifier=crypto.randomBytes(32).toString("base64url");
+    const challenge=crypto.createHash("sha256").update(verifier).digest("base64url");
+    const redirectTo=new URL("/api/auth?action=callback",req.headers.origin).toString();
+    const r=await supa("/auth/v1/signup?redirect_to="+encodeURIComponent(redirectTo),"POST",{email:body.email,password:body.password,code_challenge:challenge,code_challenge_method:"s256"});
+    if(!r.ok) { clearPkce(res); return send(res,r.status,{error:r.data.msg||r.data.message||"Signup failed"}); }
+    if(r.data.access_token && r.data.refresh_token) { setSession(res,r.data); clearPkce(res); }
+    else setPkce(res,verifier);
     return send(res,200,{user:r.data.user||r.data,authenticated:!!r.data.access_token});
   }
   if(action==="login") {
