@@ -18,6 +18,12 @@ Dependency-light, mobile-first directory UI connected to the dedicated Supabase 
 - Public discovery reads only published profiles and listings.
 
 ## Limits
-No payments, wallets, escrow, messaging, reviews, identity verification, or public deployment. Contact handoff, abuse reports, moderation operations, account deletion and recovery UX remain follow-up work.
+No payments, wallets, escrow, messaging, reviews, identity verification, or public deployment. Contact handoff, moderation operations, account deletion and recovery UX remain follow-up work.
 
 The config points to ZYNTRA Staging, not the business database or production. Serve over HTTP(S), not `file://`.
+
+## Reporting and safety
+- Signed-in users can report published listings using a limited reason taxonomy.
+- Reports are private; reporters can read only their own submissions.
+- A reporter cannot report their own listing; one open/in-review report per reporter per listing is enforced by a database unique index.
+- Report status and resolution fields are not exposed to users. Moderation review remains an internal operational process; a report is not itself proof of wrongdoing.
