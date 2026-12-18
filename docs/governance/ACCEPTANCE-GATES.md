@@ -33,12 +33,14 @@ A change advances only when the gates relevant to its risk have evidence. A chec
 - No sleep-based concurrency assertions or substitute test backends are used to claim production-equivalent behavior.
 - Known failures and skipped tests remain visible.
 
-## Gate 4 — Release decision
+## Gate 4 — Release readiness
 
-- Required reviews are complete.
-- Operational monitoring, rollback, support, and incident handling are ready.
+- All automated checks required for the change have passed on the exact candidate SHA.
+- Operational monitoring, rollback, support, and incident handling are ready where applicable.
 - User-facing claims match verified capabilities.
-- A human release decision is recorded.
+- No independent human reviewer, reviewer quorum, or manual code-review sign-off is a mandatory merge condition.
+- The repository owner retains control over whether and when to merge or release.
+- Actions with material legal, security, financial, privacy, or production impact still require explicit owner authorization; automated checks do not grant that authority.
 
 ## Evidence vocabulary
 
