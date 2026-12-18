@@ -1,6 +1,5 @@
 "use strict";
-const SUPABASE_URL = "https://vsyoxjdjojmyopiwpovf.supabase.co";
-const SUPABASE_KEY = "sb_publishable_B9-u2zdu9wClCrwMryL__g_8vJD2eWt";
+const { supabaseUrl: SUPABASE_URL, supabasePublishableKey: SUPABASE_KEY } = require("../config.js");
 const ACCESS="zyntra_at", REFRESH="zyntra_rt", COOKIE="Path=/; HttpOnly; Secure; SameSite=Lax";
 const TABLES=new Set(["my_provider_profiles","my_service_listings"]);
 const RPCS=new Set(["submit_listing_report","moderate_directory_entity","moderation_queue","moderation_audit_queue","resolve_listing_report"]);
