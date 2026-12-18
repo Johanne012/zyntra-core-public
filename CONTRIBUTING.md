@@ -6,7 +6,9 @@
 2. Keep each pull request narrow and explain the user or engineering need.
 3. Include the exact files changed, risks, alternatives considered, and verification commands with their outputs.
 4. Open a pull request; do not push changes directly to `main`.
-5. Resolve review feedback and rerun relevant checks against the final pull-request head SHA.
+5. Address recorded feedback when applicable and rerun relevant automated checks against the final pull-request head SHA.
+
+No independent human reviewer, reviewer quorum, or manual code-review sign-off is required by this project workflow. The repository ruleset requires a pull request but currently requires zero approving reviews. The repository owner controls merge and release decisions. This does not authorize bypassing security, privacy, legal, or production safeguards.
 
 ## Evidence standard
 
