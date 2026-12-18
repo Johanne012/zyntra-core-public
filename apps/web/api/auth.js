@@ -16,7 +16,7 @@ function clearSession(res) { res.setHeader("Set-Cookie", [`${ACCESS}=; ${COOKIE}
 function sameOrigin(req) {
   const origin=req.headers.origin;
   if (!origin) return false;
-  const host=req.headers["x-forwarded-host"] || req.headers.host;
+  const host=req.headers.host;
   const proto=(req.headers["x-forwarded-proto"] || "https").split(",")[0].trim();
   return origin === `${proto}://${host}`;
 }
@@ -54,7 +54,7 @@ module.exports=async function handler(req,res) {
   let body; try { body=await readBody(req); } catch { return send(res,400,{error:"Invalid request"}); }
   if(action==="signup") {
     if(typeof body.email!=="string" || typeof body.password!=="string" || body.password.length<8) return send(res,400,{error:"Invalid credentials"});
-    const redirectTo=new URL("/",`https://${req.headers["x-forwarded-host"]||req.headers.host}`).toString();
+    const redirectTo=new URL("/",`https://${req.headers.host}`).toString();
     const r=await supa("/auth/v1/signup?redirect_to="+encodeURIComponent(redirectTo),"POST",{email:body.email,password:body.password});
     if(!r.ok) return send(res,r.status,{error:r.data.msg||r.data.message||"Signup failed"});
     if(r.data.access_token && r.data.refresh_token) setSession(res,r.data);
