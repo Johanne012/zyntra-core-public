@@ -22,7 +22,7 @@ jobs:
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
           git fetch --no-tags --depth=1 origin "${GITHUB_REF}"
           git checkout --detach FETCH_HEAD
-      - name: Verify required governance artifacts
+      - name: Verify required governance, discovery, and security artifacts
         shell: bash
         run: |
           set -euo pipefail
@@ -34,6 +34,9 @@ jobs:
             docs/governance/ACCEPTANCE-GATES.md
             docs/governance/DECISION-LOG.md
             docs/technology/REGISTRY.md
+            docs/product/INITIAL-PRODUCT-SCOPE.md
+            docs/product/DISCOVERY-PROTOCOL.md
+            docs/security/PRELIMINARY-THREAT-MODEL.md
             .github/pull_request_template.md
           )
           for file in "${required[@]}"; do
@@ -41,4 +44,6 @@ jobs:
           done
           grep -Fq 'No candidates have been evaluated or approved' docs/technology/REGISTRY.md
           grep -Fq 'No Git history' docs/governance/PROJECT-CHARTER.md
+          grep -Fq 'UNPROVEN' docs/product/DISCOVERY-PROTOCOL.md
+          grep -Fq 'not a security assessment' docs/security/PRELIMINARY-THREAT-MODEL.md
           echo "Governance integrity checks passed for ${GITHUB_SHA}."
