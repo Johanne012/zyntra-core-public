@@ -13,7 +13,7 @@ class Query {
 }
 window.createZyntraBffClient=()=>({
  from(table){return new Query(table);},
- rpc(name,args){return request("/api/data?rpc="+encodeURIComponent(name),{method:"POST",body:JSON.stringify(args||{})});},
+ rpc(name,args){return request("/api/data?rpc="+encodeURIComponent(name),{method:"POST",body:JSON.stringify(args||{})}).then(x=>x.error?x:{data:x.data?.data??x.data,error:x.data?.error??null});},
  auth:{
   async getSession(){const r=await request("/api/auth?action=session");return {data:{session:r.data?.user?{user:r.data.user}:null},error:r.error};},
   async signUp({email,password}){const r=await request("/api/auth?action=signup",{method:"POST",body:JSON.stringify({email,password})});return {data:{user:r.data?.user||null,session:r.data?.authenticated?{user:r.data.user}:null},error:r.error};},
