@@ -33,6 +33,7 @@ jobs:
           node --check apps/web/bff-client.js
           node --check apps/web/api/auth.js
           node --check apps/web/api/data.js
+          node --check apps/web/moderation.js
           node --test apps/web/tests/bff-security.test.mjs
           test -s database/changes/provider-self-service-v1.sql
           test -s database/changes/provider-input-validation-v1.sql
