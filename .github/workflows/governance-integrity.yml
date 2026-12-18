@@ -30,6 +30,10 @@ jobs:
           set -euo pipefail
           node --check apps/web/config.js
           node --check apps/web/app.js
+          node --check apps/web/bff-client.js
+          node --check apps/web/api/auth.js
+          node --check apps/web/api/data.js
+          node --test apps/web/tests/bff-security.test.mjs
           test -s database/changes/provider-self-service-v1.sql
           test -s database/changes/provider-input-validation-v1.sql
           test -s database/changes/listing-reporting-v1.sql
