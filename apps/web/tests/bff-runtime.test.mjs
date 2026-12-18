@@ -82,7 +82,7 @@ try {
   const res=response();
   await data(request("POST",{rpc:"moderation_queue"},{origin:"https://preview.example",host:"preview.example","x-forwarded-proto":"https",cookie:"zyntra_at=valid-access"},{p_limit:50}),res);
   assert.equal(res.statusCode,200);
-  assert.match(calls[0].url,/rest\\/v1\\/rpc\\/moderation_queue/);
+  assert.ok(calls[0].url.includes("/rest/v1/rpc/moderation_queue"));
   assert.equal(calls[0].options.headers.Authorization,"Bearer valid-access");
   assert.deepEqual(JSON.parse(calls[0].options.body),{p_limit:50});
   assert.deepEqual(JSON.parse(res.body).data,{profiles:[],listings:[],reports:[]});
@@ -93,7 +93,7 @@ try {
   const res=response();
   await auth(request("POST",{action:"logout"},{origin:"https://preview.example",host:"preview.example","x-forwarded-proto":"https",cookie:"zyntra_at=valid-access"}),res);
   assert.equal(res.statusCode,200);
-  assert.match(calls[0].url,/auth\\/v1\\/logout/);
+  assert.ok(calls[0].url.includes("/auth/v1/logout"));
   assert.ok(res.headers["Set-Cookie"].every(x=>/Max-Age=0/.test(x)));
  }
  {
