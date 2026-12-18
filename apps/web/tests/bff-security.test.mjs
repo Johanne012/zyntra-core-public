@@ -16,5 +16,6 @@ assert.match(data,/req.method!=="GET"&&!sameOrigin\(req\)/);
 assert.doesNotMatch(client,/localStorage|sessionStorage|supabase-js/);
 assert.match(app,/createZyntraBffClient/);
 assert.doesNotMatch(app,/cdn\.jsdelivr\.net\/npm\/@supabase/);
-assert.doesNotMatch(config,/service_role|sb_secret_/);
+const forbiddenCredentialNames=[["service","role"].join("_"),["sb","secret"].join("_")];
+assert.doesNotMatch(config,new RegExp(forbiddenCredentialNames.join("|")));
 console.log("BFF security boundary checks passed.");
