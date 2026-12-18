@@ -15,7 +15,7 @@ function setSession(res, data) {
   ]);
 }
 function clearSession(res) { res.setHeader("Set-Cookie", [`${ACCESS}=; ${COOKIE}; Max-Age=0`, `${REFRESH}=; ${COOKIE}; Max-Age=0`]); }
-function setPkce(res, verifier) { res.setHeader("Set-Cookie", PKCE+"="+encodeURIComponent(verifier)+"; "+COOKIE+"; Max-Age=600"); }
+function setPkce(res, verifier) { res.setHeader("Set-Cookie", PKCE+"="+encodeURIComponent(verifier)+"; "+COOKIE+"; Max-Age=86400"); }
 function clearPkce(res) { res.setHeader("Set-Cookie", PKCE+"=; "+COOKIE+"; Max-Age=0"); }
 function redirect(res, location) { res.statusCode=303; res.setHeader("Location",location); res.setHeader("Cache-Control","no-store"); res.setHeader("Referrer-Policy","no-referrer"); res.end(); }
 function sameOrigin(req) {
