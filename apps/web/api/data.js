@@ -3,7 +3,7 @@ const SUPABASE_URL = "https://vsyoxjdjojmyopiwpovf.supabase.co";
 const SUPABASE_KEY = "sb_publishable_B9-u2zdu9wClCrwMryL__g_8vJD2eWt";
 const ACCESS="zyntra_at", REFRESH="zyntra_rt", COOKIE="Path=/; HttpOnly; Secure; SameSite=Lax";
 const TABLES=new Set(["my_provider_profiles","my_service_listings"]);
-const RPCS=new Set(["submit_listing_report"]);
+const RPCS=new Set(["submit_listing_report","moderate_directory_entity","moderation_queue","moderation_audit_queue","resolve_listing_report"]);
 function parseCookies(req){return Object.fromEntries((req.headers.cookie||"").split(";").map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf("=");return[x.slice(0,i),decodeURIComponent(x.slice(i+1))]}))}
 function sameOrigin(req){const origin=req.headers.origin,host=req.headers["x-forwarded-host"]||req.headers.host,proto=(req.headers["x-forwarded-proto"]||"https").split(",")[0].trim();return !!origin&&origin===proto+"://"+host}
 function send(res,status,data){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.end(JSON.stringify(data))}
