@@ -41,6 +41,7 @@ jobs:
           test -s database/tests/provider-self-service-assertions.sql
           test -s database/tests/moderation-rbac-audit-assertions.sql
           test -s database/tests/moderation-audit-admin-read-assertions.sql
+          test -s database/tests/moderation-workflow-assertions.sql
           test -s docs/security/MODERATION-AUTHORIZATION.md
           test -s docs/operations/DEPLOYMENT-STATUS.md
           test -s apps/web/index.html
