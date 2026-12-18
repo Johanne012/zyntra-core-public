@@ -20,3 +20,8 @@ from information_schema.columns
 where table_schema='public'
   and table_name in ('my_provider_profiles','my_service_listings')
 order by table_name,ordinal_position;
+
+-- The validator accepts two-letter uppercase codes and rejects malformed values.
+select
+  directory_private.valid_country_code_array(array['DZ','FR','CA']) as valid_country_codes_accepted,
+  directory_private.valid_country_code_array(array['DZ','fra','1X']) as invalid_country_codes_rejected;
