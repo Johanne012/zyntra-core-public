@@ -14,13 +14,15 @@ jobs:
     name: governance-integrity
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch exact event ref without third-party actions
+      - name: Fetch exact event commit without third-party actions
         shell: bash
         run: |
           set -euo pipefail
           git init .
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          git fetch --no-tags --depth=1 origin "${GITHUB_REF}"
+          # Prefer GITHUB_SHA (available for both push and pull_request) to avoid
+          # refs/pull/*/merge shallow-fetch failures (exit 128) on some runners.
+          git fetch --no-tags --depth=1 origin "${GITHUB_SHA}"
           git checkout --detach FETCH_HEAD
       - name: Validate static directory application JavaScript
         shell: bash
