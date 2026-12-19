@@ -1,5 +1,5 @@
 "use strict";
-const { supabaseUrl: SUPABASE_URL, supabasePublishableKey: SUPABASE_KEY } = require("../config.js");
+const { getSupabaseConfig } = require("../config.js");
 const ACCESS="zyntra_at", REFRESH="zyntra_rt", COOKIE="Path=/; HttpOnly; Secure; SameSite=Lax";
 const TABLES=new Set(["my_provider_profiles","my_service_listings"]);
 const RPCS=new Set(["submit_listing_report","moderate_directory_entity","moderation_queue","moderation_audit_queue","resolve_listing_report"]);
@@ -8,15 +8,16 @@ function sameOrigin(req){const origin=req.headers.origin,host=req.headers.host,p
 function clearCookies(res){res.setHeader("Set-Cookie",[ACCESS+"=; "+COOKIE+"; Max-Age=0",REFRESH+"=; "+COOKIE+"; Max-Age=0"])}
 function send(res,status,data){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.end(JSON.stringify(data))}
 async function body(req){let s="";for await(const c of req){s+=c;if(s.length>65536)throw Error("too large")}return s?JSON.parse(s):{}}
-async function refresh(c,res){if(!c[REFRESH])return null;const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:c[REFRESH]})});if(!r.ok)return null;const d=await r.json();const age=Math.max(60,Number(d.expires_in||3600));res.setHeader("Set-Cookie",[`${ACCESS}=${encodeURIComponent(d.access_token)}; ${COOKIE}; Max-Age=${age}`,`${REFRESH}=${encodeURIComponent(d.refresh_token)}; ${COOKIE}; Max-Age=5184000`]);return d.access_token}
+async function refresh(c,res,config){if(!c[REFRESH])return null;const r=await fetch(config.supabaseUrl+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:config.supabasePublishableKey,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:c[REFRESH]})});if(!r.ok)return null;const d=await r.json();const age=Math.max(60,Number(d.expires_in||3600));res.setHeader("Set-Cookie",[`${ACCESS}=${encodeURIComponent(d.access_token)}; ${COOKIE}; Max-Age=${age}`,`${REFRESH}=${encodeURIComponent(d.refresh_token)}; ${COOKIE}; Max-Age=5184000`]);return d.access_token}
 module.exports=async function handler(req,res){
+ let config;try{config=getSupabaseConfig()}catch{return send(res,503,{error:"Service configuration unavailable"})}
  const c=parseCookies(req), table=String(req.query.table||""), rpc=String(req.query.rpc||"");
  if(req.method==="OPTIONS"){res.statusCode=204;return res.end()}
  if(req.method!=="GET"&&!sameOrigin(req))return send(res,403,{error:"Invalid request origin"});
  if(!c[ACCESS]&&!c[REFRESH])return send(res,401,{error:"Authentication required"});
  let refreshed=false;
  let token=c[ACCESS];
- if(!token&&c[REFRESH]){token=await refresh(c,res);refreshed=!!token;}
+ if(!token&&c[REFRESH]){token=await refresh(c,res,config);refreshed=!!token;}
  if(!token){if(c[REFRESH])clearCookies(res);return send(res,401,{error:"Session expired"});}
  let path,method=req.method,payload;
  try{
@@ -29,10 +30,10 @@ module.exports=async function handler(req,res){
    if(method!=="GET")payload=await body(req);
   }
  }catch{return send(res,400,{error:"Invalid request"})}
- async function call(access){const h={apikey:SUPABASE_KEY,Authorization:"Bearer "+access,"Content-Type":"application/json",Prefer:"return=representation"};return fetch(SUPABASE_URL+path,{method,headers:h,body:payload===undefined?undefined:JSON.stringify(payload)})}
+ async function call(access){const h={apikey:config.supabasePublishableKey,Authorization:"Bearer "+access,"Content-Type":"application/json",Prefer:"return=representation"};return fetch(config.supabaseUrl+path,{method,headers:h,body:payload===undefined?undefined:JSON.stringify(payload)})}
  let r=await call(token);
  if(r.status===401&&!refreshed){
-  const next=await refresh(c,res);
+  const next=await refresh(c,res,config);
   if(next){refreshed=true;token=next;r=await call(token)}else clearCookies(res);
  } else if(r.status===401&&refreshed) clearCookies(res);
  const raw=await r.text();let result=null;try{result=raw?JSON.parse(raw):null}catch{result={error:"Invalid upstream response"}}
