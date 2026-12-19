@@ -1,6 +1,6 @@
 # Admin Moderation Panel — Design & Scope
 
-Status: Design only. Not implemented.
+Status: Implemented as a preview on PR #16; not yet merged or production-released. CI passes on the PR head recorded in `docs/operations/DEPLOYMENT-STATUS.md`.
 
 ## Purpose
 
@@ -16,10 +16,10 @@ This panel is a **release blocker** for any public launch that accepts real prov
 ## Access model
 
 - Strictly internal. Not reachable from the public directory origin without authentication.
-- Preferred: separate origin or path protected by Vercel SSO / team login + additional role check.
+- Current preview: `/moderation.html` on the existing Vercel preview origin, backed by same-origin BFF cookies and database-enforced moderator/admin roles. The preview URL itself is not treated as an access-control boundary; the RPC role checks are authoritative.
 - Roles (minimum):
   - `moderator` — can view queue, change listing/profile status, resolve reports.
-  - `admin` — can manage moderator access and view full audit log.
+  - `admin` — can view full audit log. Role assignment remains a privileged out-of-band operation and is not exposed in the UI.
 - No browser-exposed service-role key. All privileged writes go through server-side functions or a BFF that holds secrets.
 
 ## Core views
@@ -56,10 +56,14 @@ Append-only record of:
 - Timestamp
 - Optional free-text rationale
 
-### 4. Dashboard summary
+### 4. First-preview scope
 
-- Counts: under review, open reports, suspended, published today
-- Simple rate-limit / abuse signals (accounts hitting the 5-report/24h limit)
+- Queue cards for profiles and listings awaiting review.
+- Publish or remove profiles/listings; a note is required for removal.
+- Move reports to in-review, actioned, or dismissed; resolution notes are required for terminal decisions.
+- Admin-only audit log read.
+
+Dashboard counts, moderator management, notifications, and rate-limit analytics are deferred.
 
 ## Data & security requirements
 
@@ -82,13 +86,14 @@ Append-only record of:
 2. A moderator can publish or reject a listing; the owner sees the new status but cannot reverse it.
 3. A moderator can open a report, view the listing, and mark the report resolved/dismissed with a note.
 4. Every status change creates an audit record.
-5. The panel is not reachable by anonymous or ordinary authenticated users.
-6. No service-role key appears in browser code.
+5. The panel's privileged data/actions are denied to anonymous and ordinary authenticated users by the database RPC role checks. The HTML page itself is not secret and must not be treated as a security boundary.
+6. No service-role key appears in browser code; the BFF stores access/refresh tokens in Secure HttpOnly cookies and forwards user JWTs to Supabase.
 
 ## Implementation notes
 
-- Can start as a minimal protected page under `apps/web` or a separate small app, behind the same Vercel project with path protection or SSO.
-- Prefer additive database migrations for any new moderator views / RPCs.
+- Implemented in `apps/web/moderation.html`, `moderation.js`, and `moderation.css`.
+- BFF routes use explicit table/RPC allowlists; database functions enforce moderator/admin roles and append-only audit logging.
+- The BFF and moderation UI are on PR #16 preview. Do not merge/deploy until the browser integration and exposed-schema checks are completed.
 - Keep Arabic + English support consistent with the public UI.
 
 ## Related
