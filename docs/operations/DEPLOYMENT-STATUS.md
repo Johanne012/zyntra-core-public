@@ -16,7 +16,7 @@ Last checked: 2026-12-19
 - Production alias: https://zyntra-core.vercel.app
 - Region: `iad1`
 
-PR #16 is not merged. Its current head is `9797cd4307a6df74ebb4566abe5e6a5ac0f31bb1`; CI run `50407254668` passed on that exact SHA, and preview deployment `dpl_7Y3f5q6DBG92JqBM57AK8aMdcYVt` is READY. Preview browser integration remains unverified because deployment protection blocks unauthenticated inspection. No protection bypass was created and no SSO settings were changed.
+PR #16 is not merged. Its current head is `0c6b489fb3ee28cfd3b7c962a28ea3493b5d9bfb`. GitHub Actions run `50423349907` (job `155578794813`) completed successfully on that exact SHA. The job completed the exact-commit fetch, JavaScript validation including `node --test apps/web/tests/*.test.mjs`, and required governance/security artifact checks. Vercel preview deployment `dpl_Gw6RkBdAsT5N82ZyXhh2NJCXYoup` is READY for the same SHA at `https://zyntra-core-h9uq59wzl-zyntra.vercel.app`. Preview browser integration remains unverified because deployment protection blocks unauthenticated inspection. No protection bypass was created and no SSO settings were changed.
 
 ## Supabase project separation
 
