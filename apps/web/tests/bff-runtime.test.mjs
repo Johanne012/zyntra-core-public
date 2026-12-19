@@ -23,9 +23,9 @@ try {
   const res=response();
   await configHandler(request("GET"),res);
   assert.equal(res.statusCode,200);
-  assert.match(res.body,/https:\\/\\/unit-test\\.supabase\\.co/);
-  assert.match(res.body,/sb_publishable_unit_test_key/);
-  assert.match(res.headers["Content-Type"],/application\\/javascript/);
+  assert.ok(res.body.includes("https://unit-test.supabase.co"));
+  assert.ok(res.body.includes("sb_publishable_unit_test_key"));
+  assert.ok(res.headers["Content-Type"].includes("application/javascript"));
   assert.equal(res.headers["Cache-Control"],"no-store");
  }
  let calls=[];
