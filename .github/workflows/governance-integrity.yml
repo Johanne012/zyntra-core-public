@@ -36,12 +36,15 @@ jobs:
           test -s database/changes/listing-report-rate-limit-v1.sql
           test -s database/changes/moderation-rbac-audit-v1.sql
           test -s database/changes/moderation-audit-admin-read-v1.sql
+          test -s database/changes/directory-fk-index-hardening-v1.sql
+          test -s database/changes/directory-select-policy-consolidation-v1.sql
           test -s database/tests/listing-reporting-assertions.sql
           test -s database/tests/listing-report-rate-limit-assertions.sql
           test -s database/tests/provider-self-service-assertions.sql
           test -s database/tests/moderation-rbac-audit-assertions.sql
           test -s database/tests/moderation-audit-admin-read-assertions.sql
           test -s database/tests/moderation-workflow-assertions.sql
+          test -s database/tests/directory-hardening-assertions.sql
           test -s docs/security/MODERATION-AUTHORIZATION.md
           test -s docs/operations/DEPLOYMENT-STATUS.md
           test -s apps/web/index.html
