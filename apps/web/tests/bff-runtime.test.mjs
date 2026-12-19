@@ -3,6 +3,9 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { Readable } from "node:stream";
 const require=createRequire(import.meta.url);
+process.env.SUPABASE_URL="https://unit-test.supabase.co";
+process.env.SUPABASE_PUBLISHABLE_KEY="sb_publishable_unit_test_key";
+const configHandler=require("../api/config.js");
 const auth=require("../api/auth.js");
 const data=require("../api/data.js");
 function request(method,query={},headers={},payload){
@@ -16,6 +19,15 @@ function response(){
 function json(value,status=200){return new Response(JSON.stringify(value),{status,headers:{"Content-Type":"application/json"}});}
 const originalFetch=globalThis.fetch;
 try {
+ {
+  const res=response();
+  await configHandler(request("GET"),res);
+  assert.equal(res.statusCode,200);
+  assert.match(res.body,/https:\\/\\/unit-test\\.supabase\\.co/);
+  assert.match(res.body,/sb_publishable_unit_test_key/);
+  assert.match(res.headers["Content-Type"],/application\\/javascript/);
+  assert.equal(res.headers["Cache-Control"],"no-store");
+ }
  let calls=[];
  globalThis.fetch=async(url,options)=>{calls.push({url:String(url),options});return json({access_token:"access-test-token",refresh_token:"refresh-test-token",expires_in:3600,user:{id:"user-1",email:"test@example.com"}});};
  {
