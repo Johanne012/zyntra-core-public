@@ -1,50 +1,50 @@
 # ZYNTRA deployment status
 
-Last checked: 2026-12-18
+Last checked: 2026-12-19
 
-## Current deployment
+## Current Vercel deployment
 
-- Vercel project: `zyntra-core`
+- Project: `zyntra-core`
 - Project ID: `prj_8yp6XvtrTemeqWHKIQG1W1Gwdw8n`
 - Team: `ZYNTRA` (Hobby)
 - Repository: `Johanne012/zyntra-core-public`
 - Root directory: `apps/web`
 - Production branch: `main`
-- Source commit on main at last check: `571eab861a0451a52617a979e5a230d2b50302af`
-- Deployment state: `READY`
-- Deployment target: `production`
-- Default URL: https://zyntra-core.vercel.app
+- Current production deployment: `dpl_D6dH9YEFJ4UzqmtoZjEtbJJZZdwb`
+- Production source SHA: `571eab861a0451a52617a979e5a230d2b50302af`
+- Production state: `READY`
+- Production alias: https://zyntra-core.vercel.app
 - Region: `iad1`
 
-## Access boundary (observed)
+PR #16 is not merged. Its current head is `9797cd4307a6df74ebb4566abe5e6a5ac0f31bb1`; CI run `50407254668` passed on that exact SHA, and preview deployment `dpl_7Y3f5q6DBG92JqBM57AK8aMdcYVt` is READY. Preview browser integration remains unverified because deployment protection blocks unauthenticated inspection. No protection bypass was created and no SSO settings were changed.
 
-Vercel project settings previously reported SSO protection for deployments. Independent observation on 2026-12-18 shows the production URL (`https://zyntra-core.vercel.app`) returns HTTP 200 and serves the public directory UI without an interactive SSO challenge.
+## Supabase project separation
 
-This means either:
-1. SSO protection is not currently enforced on the default production hostname, or
-2. Protection applies only to certain paths / preview deployments / the Vercel dashboard.
+Two Supabase projects are visible in the connected organization:
 
-**Action required:** Verify Protection settings in the Vercel project dashboard and either re-enable SSO for all traffic or explicitly document that the current deployment is intentionally public while remaining behind remaining Auth and moderation gates.
+1. `ZYNTRA Staging` — ref `vsyoxjdjojmyopiwpovf`, ACTIVE_HEALTHY. This is the project hardcoded in `apps/web/config.js` at the current PR #16 head.
+2. `ZYNTRA business` — ref `ijbmdftluptwnglryaqx`, ACTIVE_HEALTHY. This is a separate existing project with a different schema: legacy `zyntra_orders`, organization, payment, ledger, provider-route, and agent tables. It does not contain the directory schema/migrations required by this application and MUST NOT be substituted as the directory production backend.
 
-Do not attach a public custom domain until Auth redirects, email confirmation, moderation queue, and session hardening are closed.
+The Vercel project currently has no configured environment variables, including no hidden production variables. Therefore both the current production deployment and the PR preview use the Staging Supabase configuration from the static app config. Do not merge/deploy PR #16 to production until a dedicated production directory backend is identified and a safe configuration split is implemented.
 
 ## Release blockers
 
-1. Supabase Auth Site URL and allowed redirect URLs have not been independently read or configured through the available connector. Set and verify them against the intended application origin before allowing real account registration.
-2. The browser account flow has not been end-to-end tested with a real email. Email confirmation behavior remains dependent on the Supabase Auth project settings.
-3. HttpOnly BFF and restrictive CSP are implemented on PR #16 and its Vercel preview is READY. CI passes on the exact PR head `72271ad66180977d0a16a9c6b69fc869efbe5b16`; real signup, email confirmation, login, refresh rotation, logout, and role-based UI flows remain unverified because browser integration testing could not run.
-4. Supabase Data API exposed-schema configuration remains UNVERIFIED; the connected Supabase tools do not expose this setting. Compensating Staging hardening is PROVEN: `anon` has no `USAGE` on `directory_private`, authenticated retains it only for guarded RPC wrappers, internal tables grant no direct API privileges, and SQL boundary assertions pass. Verify the exposed-schema list in Supabase Data API settings before assigning moderator/admin roles.
-5. No real provider listings or moderator/admin assignments exist yet. The directory should remain empty until genuine provider submissions are received and reviewed.
-6. The bilingual moderation workspace is implemented on PR #16 preview at `/moderation.html`; it is not in production until the PR is merged. Queue and action RPCs enforce moderator role in the database; audit reads enforce admin role.
-7. Clarify and enforce the intended Vercel access boundary (SSO vs public).
+1. Select or provision a production Supabase project specifically for this directory application. Do not reuse the unrelated `ZYNTRA business` database.
+2. Apply and verify the directory migrations in the production project only after confirming the target project and release plan. No production migration has been run.
+3. Configure and verify Supabase Auth Site URL and allowed redirect URLs for the intended production origin and preview origin. The connected Supabase tools do not expose the current Auth URL allowlist.
+4. Verify the Supabase Data API exposed-schema setting. SQL role grants do not reveal the Dashboard setting; `directory_private` must remain non-exposed.
+5. Perform real browser integration for signup/email confirmation, login, refresh rotation, logout, and moderator/admin flows. Existing runtime tests use controlled fetch mocks.
+6. Define the intended Vercel access boundary (public directory vs protected preview/internal moderation). Do not weaken deployment protection as a shortcut.
 
-## Verified controls
+## Verified controls on Staging
 
-- Supabase Staging security advisors returned no lints at the last check.
-- Anonymous access to account-management and report-management views is denied.
+- Supabase Staging project is ACTIVE_HEALTHY.
+- Security advisors returned no lints at the last check.
+- `anon` has no USAGE on `directory_private`; direct table grants for `anon`/`authenticated` in that schema were not present.
 - Account owners can create drafts and request review; they cannot publish their own profiles or listings.
 - Reports are authenticated-only, private to their reporter, exclude self-reporting, reject duplicate open reports, and enforce five reports per account per rolling 24 hours.
-- Repository branch protection (`protect-main` ruleset) is active on `main`.
-- Governance integrity CI runs on push to main and (after the fetch reliability fix) on pull requests.
+- Moderation queue and status-change RPCs enforce moderator roles in the database; audit reads enforce admin roles.
+- Repository main protection ruleset is active.
+- Governance integrity CI runs on pushes and pull requests; current PR head CI passed on its exact SHA.
 
-This record describes observed platform state at the time checked. It is not a certification or a claim that the product is production-ready.
+This record describes observed state, not a production-readiness certification. No production database, auth configuration, or deployment was changed during this review.
