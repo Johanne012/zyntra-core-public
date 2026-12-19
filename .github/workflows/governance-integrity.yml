@@ -65,6 +65,7 @@ jobs:
             docs/product/INITIAL-PRODUCT-SCOPE.md
             docs/product/DISCOVERY-PROTOCOL.md
             docs/security/PRELIMINARY-THREAT-MODEL.md
+            docs/architecture/DATABASE-ARCHITECTURE.md
             .github/pull_request_template.md
           )
           for file in "${required[@]}"; do
