@@ -1,6 +1,6 @@
 "use strict";
 const crypto = require("node:crypto");
-const { supabaseUrl: SUPABASE_URL, supabasePublishableKey: SUPABASE_KEY } = require("../config.js");
+const { getSupabaseConfig } = require("../config.js");
 const ACCESS = "zyntra_at";
 const REFRESH = "zyntra_rt";
 const PKCE = "zyntra_pkce";
@@ -28,13 +28,15 @@ function sameOrigin(req) {
 function send(res,status,data) { res.statusCode=status; res.setHeader("Content-Type","application/json; charset=utf-8"); res.setHeader("Cache-Control","no-store"); res.end(JSON.stringify(data)); }
 async function readBody(req) { let s=""; for await (const c of req) { s+=c; if(s.length>16384) throw Error("Request too large"); } return s ? JSON.parse(s) : {}; }
 async function supa(path, method, body, token) {
-  const headers={apikey:SUPABASE_KEY,"Content-Type":"application/json"};
+  const { supabaseUrl, supabasePublishableKey } = getSupabaseConfig();
+  const headers={apikey:supabasePublishableKey,"Content-Type":"application/json"};
   if(token) headers.Authorization="Bearer "+token;
-  const r=await fetch(SUPABASE_URL+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+  const r=await fetch(supabaseUrl+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
   const raw=await r.text(); let data={}; try { data=raw?JSON.parse(raw):{}; } catch {}
   return {ok:r.ok,status:r.status,data};
 }
 module.exports=async function handler(req,res) {
+  try { getSupabaseConfig(); } catch { return send(res,503,{error:"Service configuration unavailable"}); }
   res.setHeader("Vary","Origin");
   const action=String(req.query.action||"");
   if(req.method==="OPTIONS"){res.statusCode=204;return res.end();}
