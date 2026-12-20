@@ -13,12 +13,12 @@ create schema if not exists directory_private;
 create or replace function directory_private.current_user_id()
 returns uuid
 language sql stable security invoker set search_path=''
-as $
+as $neon$
   select coalesce(
     nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub',
     nullif(current_setting('request.jwt.claim.sub',true),'')
   )::uuid
-$;
+$neon$;
 revoke all on function directory_private.current_user_id() from public, anonymous;
 grant execute on function directory_private.current_user_id() to authenticated;
 revoke all on schema directory_private from public, anonymous, authenticated;
