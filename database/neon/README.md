@@ -47,7 +47,7 @@ The CI workflow creates a disposable PostgreSQL instance, bootstraps a minimal `
 - Moderator authorization, atomic moderation, admin-only audit access, and append-only audit checks.
 - A postflight assertion that every synthetic identity and business fixture was rolled back.
 
-The disposable PostgreSQL fixture validates SQL compatibility and policy behavior; it is not a replacement for Neon integration tests. The real Neon validation branch must separately prove the Data API's JWT claims, anonymous token, session JWT, grants, and owner isolation before any Production migration is considered.
+The disposable PostgreSQL fixture validates SQL compatibility and policy behavior; it is not a replacement for Neon integration tests. The real Neon validation branch must separately prove the Data API's JWT claims, anonymous token, session JWT, grants, and owner isolation before any Production migration is considered. The shared Neon email provider requires OTP verification, so the web UI implements the documented `send-verification-otp` and `verify-email` flow. Signup remains disabled on the validation branch until a controlled email-delivery/browser test is arranged.
 
 ## Production gate
 
