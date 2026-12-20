@@ -42,7 +42,7 @@ module.exports=async function handler(req,res){
    return send(res,200,{ok:true});
   }
   if(action==="verify-email"){
-   if(typeof body.email!=="string"||!body.email.includes("@")||typeof body.otp!=="string"||!/^\\d{6}$/.test(body.otp))return send(res,400,{error:"Invalid verification code"});
+   if(typeof body.email!=="string"||!body.email.includes("@")||typeof body.otp!=="string"||!/^\d{6}$/.test(body.otp))return send(res,400,{error:"Invalid verification code"});
    const r=await upstream(config,"/email-otp/verify-email","POST",{email:body.email,otp:body.otp},requestOrigin(req));
    if(!r.response.ok)return send(res,r.response.status,{error:r.data.message||r.data.error||"Email verification failed"});
    const token=sessionCookie(r.response);if(token)setCookie(res,token);
