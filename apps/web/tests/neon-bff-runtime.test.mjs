@@ -46,5 +46,20 @@ try{
   const out=res();await directory(req("GET",{table:"directory_categories",select:"*",foo:"bar"},{host:"preview.example","x-forwarded-proto":"https"}),out);
   assert.equal(out.statusCode,400);
  }
+ {
+  calls=[];globalThis.fetch=async(url,options)=>{calls.push({url:String(url),options});return json({user:{id:"verified-user",email:"verify@example.com"}},200,{"set-cookie":"__Secure-neon-auth.session_token=verified%3Aopaque; Path=/; HttpOnly; Secure; SameSite=None"})};
+  const out=res();await auth(req("POST",{action:"verify-email"},{origin:"https://preview.example",host:"preview.example","x-forwarded-proto":"https"},{email:"verify@example.com",otp:"123456"}),out);
+  assert.equal(out.statusCode,200);assert.match(calls[0].url,/\/email-otp\/verify-email$/);assert.match(out.headers["Set-Cookie"],/^zyntra_neon_session=/);assert.equal(JSON.parse(out.body).user.id,"verified-user");
+ }
+ {
+  calls=[];globalThis.fetch=async(url,options)=>{calls.push({url:String(url),options});return json({ok:true})};
+  const out=res();await auth(req("POST",{action:"verify-email"},{origin:"https://preview.example",host:"preview.example","x-forwarded-proto":"https"},{email:"verify@example.com",otp:"12345"}),out);
+  assert.equal(out.statusCode,400);assert.equal(calls.length,0);
+ }
+ {
+  calls=[];globalThis.fetch=async(url,options)=>{calls.push({url:String(url),options});return json({ok:true})};
+  const out=res();await auth(req("POST",{action:"resend-verification"},{origin:"https://preview.example",host:"preview.example","x-forwarded-proto":"https"},{email:"verify@example.com"}),out);
+  assert.equal(out.statusCode,200);assert.match(calls[0].url,/\/email-otp\/send-verification-otp$/);assert.equal(JSON.parse(calls[0].options.body).type,"email-verification");
+ }
 }finally{globalThis.fetch=originalFetch}
 console.log("Neon BFF runtime tests passed.");
