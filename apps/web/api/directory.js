@@ -1,7 +1,7 @@
 "use strict";
 const {getNeonConfig,requestOrigin}=require("../neon-config.js");
 const TABLES=new Set(["directory_categories","directory_listings"]);
-function send(res,status,data){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","public, max-age=30, stale-while-revalidate=60");res.setHeader("X-Content-Type-Options","nosniff");res.end(JSON.stringify(data))}
+function send(res,status,data){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control",status===200?"public, max-age=30, stale-while-revalidate=60":"no-store");res.setHeader("X-Content-Type-Options","nosniff");res.end(JSON.stringify(data))}
 async function anonymousToken(config,origin){
  const r=await fetch(config.authBaseUrl+"/token/anonymous",{headers:{Origin:origin,Accept:"application/json"},redirect:"manual"});
  if(!r.ok)throw Error("Anonymous token unavailable");
