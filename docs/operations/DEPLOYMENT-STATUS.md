@@ -83,6 +83,10 @@ The inspected project environment-variable metadata showed:
 
 Values were not decrypted or copied into this document. Keep all credentials out of source control, browser code, issue comments, and documentation.
 
+## Health check
+
+The candidate now exposes `GET /health` through a same-origin readiness function. It verifies that Neon server configuration is present, obtains a server-side anonymous token, and performs a bounded public-category query. It returns only a generic `ok` or `not_ready` status with `Cache-Control: no-store`; no credentials or infrastructure details are returned. This endpoint can be polled by an external uptime monitor. No external monitor, alert routing, on-call owner, or incident paging integration is currently configured.
+
 ## Release blockers
 
 1. Complete real browser E2E for signup, real mailbox OTP delivery and verification, login, session continuity/refresh, logout, provider profile/listing writes, reports, and moderator actions.
