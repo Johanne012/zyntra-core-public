@@ -29,3 +29,9 @@ jobs:
           find apps/web -name '*.js' -print0 | while IFS= read -r -d '' file; do node --check "$file"; done
       - name: Run Neon BFF tests
         run: node --test apps/web/tests/neon-bff-runtime.test.mjs apps/web/tests/neon-bff-security.test.mjs
+      - name: Verify live Neon anonymous Auth and Data API
+        env:
+          NEON_AUTH_BASE_URL: https://ep-jolly-bonus-bh5148yy.neonauth.c-10.eu-central-1.aws.neon.tech/zyntra/auth
+          NEON_DATA_API_URL: https://ep-jolly-bonus-bh5148yy.apirest.c-10.eu-central-1.aws.neon.tech/zyntra/rest/v1
+          NEON_TEST_ORIGIN: https://zyntra-core-git-feat-neon-bff-migration-zyntra.vercel.app
+        run: node apps/web/tests/neon-live-smoke.mjs
