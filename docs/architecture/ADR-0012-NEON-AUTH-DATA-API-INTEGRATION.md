@@ -45,12 +45,12 @@ The Neon adapter must:
 
 ## Compatibility requirements
 
-The successful Neon validation branch used a Neon-specific identity helper based on the request JWT claims, while the original Supabase migrations reference `auth.uid()` and `auth.users`. The Neon migration set must therefore be maintained as explicit, versioned repository migrations; no undocumented SQL transformations may remain only in a Neon console branch.
+The original Supabase migrations reference `auth.uid()` and `auth.users`. Neon Managed Better Auth with Data API provides `auth.uid()` and `auth.user_id()` helpers, but the `auth` schema may not grant USAGE to `authenticated` by default. A read-only catalog check on the successful validation branch confirmed both helper functions exist, while `has_schema_privilege('authenticated','auth','USAGE')` returned false. The Neon migration must explicitly grant the minimum required schema usage and verify function invocation under the real Data API role. `auth.users` is not present; identity foreign keys must be adapted to `neon_auth.user` using a verified compatible identifier type.
 
 The migration must explicitly map:
 - Supabase `auth.users` identity references to the supported Neon Auth identity contract.
 - Supabase `anon` role assumptions to Neon `anonymous`.
-- `auth.uid()` policy calls to a reviewed helper that reads the Data API's trusted JWT claims.
+- `auth.uid()` policy calls may remain when the Neon-managed helper is present and executable; the migration must grant only the minimum required `USAGE` on schema `auth` and test it under `authenticated`. Do not introduce a custom identity helper unless a reproducible failing test proves it necessary.
 - Supabase-specific RPC and error semantics to the Neon Data API behavior.
 
 Do not assume that renaming roles or replacing strings is sufficient. The migration must be rerunnable only where explicitly designed, transactional where possible, and covered by schema, grants, RLS, owner-isolation, public-read, moderation, and audit tests.
