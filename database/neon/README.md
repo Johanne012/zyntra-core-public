@@ -4,7 +4,7 @@ This directory contains a separately maintained Neon-compatible version of the d
 
 ## Target and prerequisites
 
-- Target only the isolated Neon validation branch `neon-migration-validation-2` (project `crimson-brook-13724245`, branch `br-empty-sunset-bh3ld5p5`) while validating this PR.
+- Target only the isolated Neon validation branch `neon-migration-live-validation` (project `crimson-brook-13724245`, branch `br-holy-unit-bh9xebmo`) while validating this PR. This branch was created from the empty application-schema state of Neon `main`; all ten committed migrations were applied and tested here.
 - Database: `zyntra`.
 - PostgreSQL 17.
 - Neon Managed Better Auth and Neon Data API must already be provisioned on that branch.
