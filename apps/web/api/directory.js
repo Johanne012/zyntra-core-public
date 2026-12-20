@@ -2,8 +2,10 @@
 const {getNeonConfig,requestOrigin}=require("../neon-config.js");
 const TABLES=new Set(["directory_categories","directory_listings"]);
 function send(res,status,data){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control",status===200?"public, max-age=30, stale-while-revalidate=60":"no-store");res.setHeader("X-Content-Type-Options","nosniff");res.end(JSON.stringify(data))}
-async function anonymousToken(config,origin){
- const r=await fetch(config.authBaseUrl+"/token/anonymous",{headers:{Origin:origin,Accept:"application/json"},redirect:"manual"});
+async function anonymousToken(config,origin,signal){
+ const options={headers:{Origin:origin,Accept:"application/json"},redirect:"manual"};
+ if(signal)options.signal=signal;
+ const r=await fetch(config.authBaseUrl+"/token/anonymous",options);
  if(!r.ok)throw Error("Anonymous token unavailable");
  const header=r.headers.get("set-auth-jwt");if(header&&header.length<8192)return header.trim();
  const d=await r.json().catch(()=>({}));const token=d.token||d.access_token||d.data?.token||d.data?.access_token;
