@@ -1,6 +1,6 @@
 (() => {
 "use strict";
-async function request(url,options={}){const r=await fetch(url,{credentials:"same-origin",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)return {data:null,error:{message:d.error||d.message||"Request failed",status:r.status}};return {data:d,error:null}}
+async function request(url,options={}){const r=await fetch(url,{credentials:"same-origin",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok){const detail=typeof d.error==="string"?d.error:d.error?.message||d.message||"Request failed";return {data:null,error:{message:detail,code:d.error?.code||null,status:r.status}};}return {data:d,error:null}}
 class Query{
  constructor(table){this.table=table;this.method="GET";this.payload=undefined;this.params=new URLSearchParams()}
  select(value="*"){this.params.set("select",value);return this}
