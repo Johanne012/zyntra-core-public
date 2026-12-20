@@ -1,32 +1,46 @@
 # ZYNTRA Directory Web
 
-Dependency-light, mobile-first directory UI connected to a Supabase project selected by the deployment environment.
+Dependency-light, mobile-first directory UI using Neon Managed Better Auth and Neon Data API through same-origin Vercel serverless functions.
 
-- Static HTML, CSS and browser JavaScript.
-- Public discovery reads only field-limited public directory views.
-- Account, profile, listing, and moderation operations use same-origin serverless BFF endpoints. Session tokens are held in Secure, HttpOnly, SameSite=Lax cookies; browser storage is not used for auth tokens.
-- `/api/config` serves only the environment's Supabase URL and publishable key. The server reads `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from Vercel environment variables; no service-role or secret key is accepted or exposed.
-- Configure separate Vercel values for Preview and Production. The protected feature-branch Preview is scoped to the Staging Supabase project. Production must point to a separate Production Supabase project; there is no fallback to Staging.
-- Email confirmation remains controlled by Supabase Auth project settings. Set the Auth Site URL and allowed redirect URLs to the real application origin before enabling real user registration.
-- Arabic RTL and English LTR are supported.
+- Static HTML, CSS, and browser JavaScript; Arabic RTL and English LTR.
+- Public discovery calls `/api/directory`, which permits only `directory_categories` and `directory_listings` and obtains a Neon anonymous token server-side.
+- Authentication calls `/api/neon-auth` for signup, login, OTP verification/resend, session lookup, and logout.
+- Private provider/report/moderation operations call `/api/neon-data`; the server resolves the HttpOnly session cookie to a short-lived JWT.
+- Session credentials remain in Secure, HttpOnly, SameSite=Lax cookies. Browser local/session storage is not used for auth tokens.
+- Neon table and RPC names are allowlisted in the BFF; database RLS and role-checked functions remain authoritative.
+- No Neon credentials, JWTs, database URLs, or secret keys are shipped to browser code.
+
+## Environment separation
+
+- Current candidate Preview variables `NEON_AUTH_BASE_URL` and `NEON_DATA_API_URL` are scoped only to the `release/neon-bff-candidate` Preview branch.
+- The candidate Preview uses the isolated Neon validation branch `neon-migration-live-validation`, not the Neon Production default branch.
+- The dedicated Neon project `ZYNTRA Production` exists, but its default branch currently has Neon Auth system tables only; the directory migrations have not been applied there.
+- No Neon Production-target Vercel environment variables are configured. Do not promote this candidate or enable real signup until the Production database, origin policy, E2E, and release gates are verified.
 
 ## Provider self-service
-- Email/password sign-up and sign-in.
-- Owner-only provider profile creation/editing through `public.my_provider_profiles`.
-- Owner-only listing draft creation through `public.my_service_listings`.
-- New profiles and listings remain drafts. Browser users cannot publish, verify, suspend, or remove content.
-- Public discovery reads only published profiles and listings.
+
+- Email/password registration and login with email OTP verification.
+- Owner-scoped provider profile creation/update through `my_provider_profiles`.
+- Owner-scoped service draft creation/update through `my_service_listings`.
+- New profiles and listings remain drafts until moderator review.
+- Users cannot publish, suspend, or moderate their own content.
+
+## Reporting and moderation
+
+- Signed-in users can report published listings using a limited reason taxonomy.
+- Reports are private to their reporters; self-reporting and excessive report submission are prevented by database rules.
+- Moderation operations use a limited RPC allowlist and database-enforced roles.
+- Audit records are append-only; audit reads are admin-only.
+- No real moderator/admin assignment or successful authenticated browser moderation journey is currently proven.
 
 ## Limits
-No payments, wallets, escrow, messaging, reviews, or identity verification. Contact handoff, moderation operations, account deletion and recovery UX remain follow-up work.
 
-A Vercel deployment exists on the protected production target and requires the team's SSO; it is not a public launch. Supabase Auth Site URL and redirect allow-list still need configuration and verification before real signup can be considered ready. See `docs/operations/DEPLOYMENT-STATUS.md`.
+This MVP is a digital-services directory. It does not process payments, operate wallets or escrow, execute blockchain transactions, provide trading/derivatives, messaging, reviews, identity verification, or autonomous AI-agent decisions. Those capabilities require separate product, architecture, security, regulatory, and cost decisions.
 
-The project does not infer or hard-code a Supabase backend. A deployment without valid environment variables fails closed with a configuration error. Serve over HTTP(S), not `file://`.
+## Verification
 
-## Reporting and safety
-- Signed-in users can report published listings using a limited reason taxonomy.
-- Reports are private; reporters can read only their own submissions.
-- A reporter cannot report their own listing; one open/in-review report per reporter per listing is enforced by a database unique index.
-- Database-side rate limit: at most five reports per account in a rolling 24-hour window.
-- Report status and resolution fields are not exposed to users. Moderation review remains an internal operational process; a report is not itself proof of wrongdoing.
+The exact candidate SHA `922d42833d04f0c675749989ec1e9db7cd60e82f` passed governance, Neon BFF, Neon database, and directory database workflows. Subsequent documentation/design-token changes require their own exact-head CI results.
+
+Live Preview HTTP checks confirmed the home page (200), four public categories (200), empty public listings (200), unauthenticated session state (200 with no user), and private provider-data denial without a session (401). These checks do not replace browser E2E.
+
+Real mailbox OTP delivery/verification, login/session continuity, provider writes, reports, moderator actions, and Production migrations remain unverified. See `docs/operations/DEPLOYMENT-STATUS.md` and `docs/product/RELEASE-ROADMAP.md`.
