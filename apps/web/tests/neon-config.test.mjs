@@ -1,18 +1,17 @@
-"use strict";
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const { getNeonConfig, parseHttpsUrl } = require("../neon-config.js");
-
+import test from "node:test";
+import assert from "node:assert/strict";
+import config from "../neon-config.js";
+const { getNeonConfig, parseHttpsUrl } = config;
 const valid = {
   NEON_AUTH_BASE_URL: "https://auth.example.neon.tech/zyntra/auth",
   NEON_DATA_API_URL: "https://data.example.neon.tech/zyntra/rest/v1"
 };
 
 test("accepts the dedicated Neon Auth and Data API endpoints", () => {
-  const config = getNeonConfig(valid);
-  assert.equal(config.authBaseUrl, valid.NEON_AUTH_BASE_URL);
-  assert.equal(config.dataApiUrl, valid.NEON_DATA_API_URL);
-  assert.equal(Object.isFrozen(config), true);
+  const result = getNeonConfig(valid);
+  assert.equal(result.authBaseUrl, valid.NEON_AUTH_BASE_URL);
+  assert.equal(result.dataApiUrl, valid.NEON_DATA_API_URL);
+  assert.equal(Object.isFrozen(result), true);
 });
 
 test("rejects missing Neon endpoint configuration", () => {
@@ -34,7 +33,7 @@ test("rejects credentials, query strings, and fragments", () => {
   }
 });
 
-test("rejects a wrong database or service path", () => {
+test("rejects unexpected service paths", () => {
   assert.throws(() => parseHttpsUrl("https://auth.example.neon.tech/other/auth", "AUTH", "/zyntra/auth"), /unexpected path/);
   assert.throws(() => parseHttpsUrl("https://data.example.neon.tech/zyntra/rest", "DATA", "/zyntra/rest/v1"), /unexpected path/);
 });
