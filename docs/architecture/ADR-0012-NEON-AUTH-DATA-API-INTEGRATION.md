@@ -19,7 +19,7 @@ These routes are not interchangeable with Neon Managed Better Auth. Neon Auth us
 ## Verified platform contract
 
 1. Neon Managed Better Auth stores authentication state in the `neon_auth` schema and exposes a REST API.
-2. The documented sign-in flow calls `POST {AUTH_BASE_URL}/sign-in/email`; the session/JWT flow calls `GET {AUTH_BASE_URL}/get-session`. The latter exposes a short-lived Data API JWT in the `Set-Auth-Jwt` response header.
+2. The documented sign-in flow calls `POST {AUTH_BASE_URL}/sign-in/email`; the session flow uses the opaque `__Secure-neon-auth.session_token` cookie. The SDK exposes a JWT as `session.access_token`; the documented raw REST flow can obtain it from the `Set-Auth-Jwt` response header on `GET {AUTH_BASE_URL}/get-session`.
 3. The Data API uses the JWT `role` claim to select a PostgreSQL role. `authenticated` is used for signed-in users; `anonymous` is used for anonymous access. A valid signature without the expected role claim is not sufficient.
 4. The Data API delegates authorization to PostgreSQL grants and RLS. Public access must be intentionally granted to `anonymous`; private profile/listing operations remain owner-scoped.
 5. Neon Auth JWTs are short-lived (approximately 15 minutes); the BFF must obtain/refresh a valid JWT for each protected operation rather than treating the browser's session cookie as a database JWT.
@@ -36,8 +36,8 @@ Keep the existing same-origin BFF and HttpOnly-cookie security boundary. Replace
 The Neon adapter must:
 - Use separate server-only configuration values for the Neon Auth base URL and Data API base URL. Validate HTTPS origins and expected path suffixes; never expose server credentials.
 - Proxy Better Auth sign-up/sign-in/sign-out/session operations through same-origin endpoints.
-- Store only the upstream session cookie material in Secure, HttpOnly, SameSite=Lax cookies scoped to the ZYNTRA origin. Do not forward Neon-domain cookie attributes verbatim; validate and reissue only the required cookie name/value/expiry attributes.
-- Obtain the current short-lived JWT through the documented `get-session` flow and read `Set-Auth-Jwt` from response headers. Never accept a JWT supplied by browser JavaScript.
+- The upstream Managed Better Auth session cookie is documented as `__Secure-neon-auth.session_token`, opaque, HttpOnly, Secure, and SameSite=None. The BFF must verify the exact cookie contract on the target branch, then proxy the session cookie through a ZYNTRA-origin Secure, HttpOnly cookie. Do not forward the Neon Domain attribute; retain only the validated name/value and necessary expiry attributes, and use SameSite=Lax for same-origin form/API calls unless browser E2E proves a stricter compatible policy.
+- Obtain the current JWT from the Better Auth session response (`session.access_token`) or, for the documented raw REST flow, the `Set-Auth-Jwt` response header from `GET /get-session`. Validate which response form the deployed Neon Auth branch returns and cover it in tests. JWTs are short-lived (about 15 minutes); never accept a JWT supplied by browser JavaScript.
 - Forward that JWT as `Authorization: Bearer` to the Data API. Keep table/RPC allowlists and same-origin checks.
 - Implement public reads through a server endpoint using a Neon anonymous JWT. Anonymous access is read-only and restricted by explicit PostgreSQL grants/RLS.
 - Preserve the existing BFF client contract where practical so the UI and moderation screens do not need provider-specific logic.
