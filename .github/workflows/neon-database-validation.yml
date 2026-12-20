@@ -1,0 +1,114 @@
+name: neon-database-validation
+on:
+  pull_request:
+    branches: [main, "feat/secure-http-only-bff"]
+  push:
+    branches: ["feat/neon-bff-migration"]
+permissions:
+  contents: read
+concurrency:
+  group: neon-database-validation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  neon-database:
+    name: Neon SQL contract / PostgreSQL ${{ matrix.postgres-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres-version: ["17.11", "18.7"]
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres-version }}
+        env:
+          POSTGRES_DB: zyntra_neon_test
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d zyntra_neon_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Fetch exact event commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "${GITHUB_SHA}"
+          git checkout --detach FETCH_HEAD
+      - name: Locate disposable PostgreSQL container
+        id: postgres-client
+        env:
+          POSTGRES_IMAGE: postgres:${{ matrix.postgres-version }}
+        run: |
+          set -euo pipefail
+          container_id="$(docker ps --filter "ancestor=$POSTGRES_IMAGE" --format '{{.ID}}' | head -n 1)"
+          test -n "$container_id"
+          echo "container_id=$container_id" >> "$GITHUB_OUTPUT"
+      - name: Bootstrap disposable Neon Auth contract
+        env:
+          PG_CONTAINER_ID: ${{ steps.postgres-client.outputs.container_id }}
+        run: docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_neon_test -X -v ON_ERROR_STOP=1 < database/neon/tests/ci-bootstrap.sql
+      - name: Apply versioned Neon migrations in order
+        env:
+          PG_CONTAINER_ID: ${{ steps.postgres-client.outputs.container_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for migration in \
+            database/neon/migrations/001-directory-discovery.sql \
+            database/neon/migrations/002-provider-self-service.sql \
+            database/neon/migrations/003-provider-input-validation.sql \
+            database/neon/migrations/004-listing-reporting.sql \
+            database/neon/migrations/005-listing-report-rate-limit.sql \
+            database/neon/migrations/006-moderation-rbac-audit.sql \
+            database/neon/migrations/007-moderation-audit-admin-read.sql \
+            database/neon/migrations/008-directory-fk-index-hardening.sql \
+            database/neon/migrations/009-directory-select-policy-consolidation.sql \
+            database/neon/migrations/010-directory-private-schema-boundary.sql
+          do
+            echo "Applying $migration"
+            docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_neon_test -X -v ON_ERROR_STOP=1 < "$migration"
+          done
+      - name: Verify structure, grants, RLS and private schema boundary
+        env:
+          PG_CONTAINER_ID: ${{ steps.postgres-client.outputs.container_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for assertion in \
+            database/neon/tests/ci-security-neon-assertions.sql \
+            database/neon/tests/directory-private-anon-schema-boundary-neon-assertions.sql \
+            database/neon/tests/directory-hardening-neon-assertions.sql \
+            database/neon/tests/directory-discovery-neon-assertions.sql \
+            database/neon/tests/provider-self-service-neon-assertions.sql \
+            database/neon/tests/listing-reporting-neon-assertions.sql \
+            database/neon/tests/listing-report-rate-limit-neon-assertions.sql \
+            database/neon/tests/moderation-audit-admin-read-neon-assertions.sql
+          do
+            echo "Checking $assertion"
+            docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_neon_test -X -v ON_ERROR_STOP=1 < "$assertion"
+          done
+      - name: Verify moderator authorization, atomic workflow and owner isolation
+        env:
+          PG_CONTAINER_ID: ${{ steps.postgres-client.outputs.container_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for assertion in \
+            database/neon/tests/moderation-rbac-audit-neon-assertions.sql \
+            database/neon/tests/moderation-workflow-neon-assertions.sql \
+            database/neon/tests/provider-owner-isolation-neon-assertions.sql \
+            database/neon/tests/listing-report-rate-limit-behavior.sql
+          do
+            echo "Checking $assertion"
+            docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_neon_test -X -v ON_ERROR_STOP=1 < "$assertion"
+          done
+      - name: Verify all synthetic fixtures were rolled back
+        env:
+          PG_CONTAINER_ID: ${{ steps.postgres-client.outputs.container_id }}
+        run: docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_neon_test -X -v ON_ERROR_STOP=1 < database/neon/tests/ci-postflight.sql

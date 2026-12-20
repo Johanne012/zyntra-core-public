@@ -1,13 +1,13 @@
 # ZYNTRA Directory Web
 
-Dependency-light, mobile-first directory UI connected to the dedicated Supabase Staging project.
+Dependency-light, mobile-first directory UI connected to a Supabase project selected by the deployment environment.
 
 - Static HTML, CSS and browser JavaScript.
 - Public discovery reads only field-limited public directory views.
-- Account UI loads the pinned official `@supabase/supabase-js@2.120.1` ESM build from jsDelivr.
-- Uses only the Supabase publishable key in `config.js`. Never put a service-role or secret key in browser code.
-- Auth sessions are persisted by supabase-js in browser storage. This is an MVP tradeoff; before production, prefer a server-rendered/BFF session design with secure, HttpOnly cookies and a restrictive CSP.
-- Email confirmation remains controlled by Supabase Auth project settings. Do not disable it for convenience. Before deployment, set the Auth Site URL and allowed redirect URLs to the actual application origin; this repository has no public deployment URL yet.
+- Account, profile, listing, and moderation operations use same-origin serverless BFF endpoints. Session tokens are held in Secure, HttpOnly, SameSite=Lax cookies; browser storage is not used for auth tokens.
+- `/api/config` serves only the environment's Supabase URL and publishable key. The server reads `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from Vercel environment variables; no service-role or secret key is accepted or exposed.
+- Configure separate Vercel values for Preview and Production. The protected feature-branch Preview is scoped to the Staging Supabase project. Production must point to a separate Production Supabase project; there is no fallback to Staging.
+- Email confirmation remains controlled by Supabase Auth project settings. Set the Auth Site URL and allowed redirect URLs to the real application origin before enabling real user registration.
 - Arabic RTL and English LTR are supported.
 
 ## Provider self-service
@@ -22,7 +22,7 @@ No payments, wallets, escrow, messaging, reviews, or identity verification. Cont
 
 A Vercel deployment exists on the protected production target and requires the team's SSO; it is not a public launch. Supabase Auth Site URL and redirect allow-list still need configuration and verification before real signup can be considered ready. See `docs/operations/DEPLOYMENT-STATUS.md`.
 
-The config points to ZYNTRA Staging, not the business database or production. Serve over HTTP(S), not `file://`.
+The project does not infer or hard-code a Supabase backend. A deployment without valid environment variables fails closed with a configuration error. Serve over HTTP(S), not `file://`.
 
 ## Reporting and safety
 - Signed-in users can report published listings using a limited reason taxonomy.

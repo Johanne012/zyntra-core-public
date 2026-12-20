@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101b2b">
+<title>ZYNTRA — Moderation</title>
+<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./moderation.css">
+<script src="./bff-client.js" defer></script><script src="./moderation.js" defer></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/" aria-label="ZYNTRA home"><span class="brand-mark">Z</span><span>ZYNTRA</span></a><div class="moderation-tools"><button id="language-toggle" class="language-toggle" type="button">English</button><button id="logout-button" class="secondary-button" type="button">تسجيل الخروج</button></div></header>
+<main class="moderation-main">
+<section class="section">
+<p class="eyebrow" data-i18n="eyebrow">مساحة داخلية</p><h1 data-i18n="title">إدارة ومراجعة المحتوى</h1>
+<p id="moderation-status" class="status-message" role="status" aria-live="polite">جارٍ التحقق من الصلاحيات…</p>
+<div id="login-required" hidden><p data-i18n="loginRequired">سجّل الدخول من الصفحة الرئيسية أولاً.</p><a href="/#account" data-i18n="goLogin">الانتقال إلى تسجيل الدخول</a></div>
+<div id="moderation-content" hidden>
+<div class="section-heading"><h2 data-i18n="queueTitle">قائمة المراجعة</h2><button id="refresh-button" class="secondary-button" type="button" data-i18n="refresh">تحديث</button></div>
+<div id="profile-queue" class="moderation-queue"></div>
+<div id="listing-queue" class="moderation-queue"></div>
+<div id="report-queue" class="moderation-queue"></div>
+<section class="audit-section"><div class="section-heading"><h2 data-i18n="auditTitle">سجل التدقيق (للمدير فقط)</h2><button id="audit-button" class="secondary-button" type="button" data-i18n="loadAudit">عرض السجل</button></div><div id="audit-output" class="moderation-queue"></div></section>
+</div>
+</section>
+</main>
+</body></html>
