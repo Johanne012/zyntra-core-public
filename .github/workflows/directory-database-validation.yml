@@ -39,13 +39,15 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - name: Fetch exact event commit without third-party actions
+      - name: Fetch exact PR head commit without third-party actions
         shell: bash
         run: |
           set -euo pipefail
           git init .
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          git fetch --no-tags --depth=1 origin "${GITHUB_SHA}"
+          target_sha="${{ github.event.pull_request.head.sha || github.sha }}"
+          echo "Validating exact source commit ${target_sha}"
+          git fetch --no-tags --depth=1 origin "${target_sha}"
           git checkout --detach FETCH_HEAD
 
       - name: Locate disposable PostgreSQL service container
