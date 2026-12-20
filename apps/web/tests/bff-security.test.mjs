@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const auth=readFileSync(new URL("../api/auth.js",import.meta.url),"utf8");
+const data=readFileSync(new URL("../api/data.js",import.meta.url),"utf8");
+const config=readFileSync(new URL("../api/config.js",import.meta.url),"utf8");
+const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+assert.match(auth,/statusCode=410/);
+assert.match(data,/statusCode=410/);
+assert.match(config,/statusCode=410/);
+assert.doesNotMatch(app,/supabaseUrl|supabasePublishableKey|supabase\.co/);
+assert.doesNotMatch(html,/\/api\/config/);
+console.log("Legacy Supabase client and configuration routes are retired.");
