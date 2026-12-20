@@ -22,13 +22,13 @@ The current production deployment is the `main` build at `b06e779`. It still use
 ## PR #16 — environment-specific BFF
 
 - Branch: `feat/secure-http-only-bff`
-- Latest PR head: `92020d21db0051e4fed88b1ec1a3de11b1b137e7`.
-- GitHub Actions run #248: `50593374592`, job `governance-integrity` — success on the exact head.
-- Directory database validation run #1: `50593374577` — both PostgreSQL 17.11 and 18.7 jobs passed on the exact head.
-- The database workflow applies the ordered directory schema/migrations to disposable PostgreSQL, creates a test-only minimal Supabase Auth contract, and runs structural security/grant/RLS/policy/index assertions plus moderator authorization, audit immutability, moderation workflow, and fixture rollback tests. This proves PostgreSQL behavior; it does not claim live Supabase Auth, Data API configuration, email delivery, or browser E2E.
-- Vercel preview deployment: `dpl_A3n5ctSTGrWVpChVDppgWJeb7nMs`
-- Preview state: `READY` on the exact same head.
-- Preview URL: https://zyntra-core-gg6rh0w3j-zyntra.vercel.app (branch alias: https://zyntra-core-git-feat-secure-http-only-bff-zyntra.vercel.app).
+- Latest fully tested application/database head before this documentation refresh: `e6b4b805eb8d66988d0bbd1f34809e43aa0cce0b`.
+- GitHub Actions run #255: `50593539549`, job `governance-integrity` — success.
+- Directory database validation run #4: `50593539540` — PostgreSQL 17.11 and 18.7 both passed on the exact same head.
+- The database workflow applies the ordered directory schema/migrations to disposable PostgreSQL, creates a test-only minimal Supabase Auth contract, and runs structural security/grant/RLS/policy/index assertions, moderator authorization, audit immutability, atomic moderation workflow, two-owner profile/listing isolation, five-per-24-hour report-limit behavior, and rollback checks. This proves PostgreSQL behavior; it does not claim live Supabase Auth, Data API configuration, email delivery, or browser E2E.
+- Vercel preview deployment for that tested head: `dpl_8VDHgjVv9e8evCXfnQ8khHhPXjZN` — `READY`.
+- Tested-head Preview URL: https://zyntra-core-os4oaszhh-zyntra.vercel.app (branch alias: https://zyntra-core-git-feat-secure-http-only-bff-zyntra.vercel.app).
+- This status update is documentation-only; check PR #16 and the branch alias for the newest documentation commit/deployment.
 - PR #16 remains open and unmerged because Production has no dedicated database or Production environment variables.
 
 The code now reads `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from deployment environment variables. The browser receives only those public values through same-origin `/api/config`; BFF functions use the same environment values server-side. Missing or malformed configuration fails closed with HTTP 503. Public discovery sends the publishable key in the `apikey` header only; authenticated BFF requests send the user's access token in `Authorization`.
