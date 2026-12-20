@@ -1,0 +1,119 @@
+name: directory-database-validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    # Weekly disposable-PostgreSQL schema, RLS, grants, and moderation regression suite.
+    - cron: "35 4 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: directory-database-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  directory-database:
+    name: directory-database / PostgreSQL ${{ matrix.postgres-version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres-version: ["17.11", "18.7"]
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres-version }}
+        env:
+          POSTGRES_DB: zyntra_directory_test
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d zyntra_directory_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Fetch exact event commit without third-party actions
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "${GITHUB_SHA}"
+          git checkout --detach FETCH_HEAD
+
+      - name: Locate disposable PostgreSQL service container
+        id: postgres-client
+        env:
+          POSTGRES_IMAGE: postgres:${{ matrix.postgres-version }}
+        run: |
+          set -euo pipefail
+          container_id="$(docker ps --filter "ancestor=$POSTGRES_IMAGE" --format '{{.ID}}' | head -n 1)"
+          if [ -z "$container_id" ]; then
+            echo "PostgreSQL service container $POSTGRES_IMAGE was not found." >&2
+            docker ps --format '{{.ID}} {{.Image}} {{.Names}}'
+            exit 1
+          fi
+          echo "container_id=$container_id" >> "$GITHUB_OUTPUT"
+
+      - name: Bootstrap disposable Supabase Auth contract
+        env:
+          PG_CONTAINER_ID: ${{ steps.postgres-client.outputs.container_id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < database/tests/ci-bootstrap.sql
+
+      - name: Apply directory schema and ordered migrations
+        env:
+          PG_CONTAINER_ID: ${{ steps.postgres-client.outputs.container_id }}
+        run: |
+          set -euo pipefail
+          apply_sql() {
+            echo "Applying $1"
+            docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < "$1"
+          }
+          apply_sql database/schema/directory-discovery-v1.sql
+          apply_sql database/changes/provider-self-service-v1.sql
+          apply_sql database/changes/provider-input-validation-v1.sql
+          apply_sql database/changes/listing-reporting-v1.sql
+          apply_sql database/changes/listing-report-rate-limit-v1.sql
+          apply_sql database/changes/moderation-rbac-audit-v1.sql
+          apply_sql database/changes/moderation-audit-admin-read-v1.sql
+          apply_sql database/changes/directory-fk-index-hardening-v1.sql
+          apply_sql database/changes/directory-select-policy-consolidation-v1.sql
+          apply_sql database/changes/directory-private-anon-schema-boundary-v1.sql
+
+      - name: Verify schema, grants, RLS, policies, indexes, and RPC boundaries
+        env:
+          PG_CONTAINER_ID: ${{ steps.postgres-client.outputs.container_id }}
+        run: |
+          set -euo pipefail
+          docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < database/tests/ci-security-assertions.sql
+          docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < database/tests/directory-private-anon-schema-boundary-assertions.sql
+          docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < database/tests/directory-hardening-assertions.sql
+          docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < database/tests/directory-discovery-assertions.sql
+          docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < database/tests/provider-self-service-assertions.sql
+          docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < database/tests/listing-reporting-assertions.sql
+          docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < database/tests/listing-report-rate-limit-assertions.sql
+          docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < database/tests/moderation-audit-admin-read-assertions.sql
+
+      - name: Verify moderator authorization and audit immutability
+        env:
+          PG_CONTAINER_ID: ${{ steps.postgres-client.outputs.container_id }}
+        run: docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < database/tests/moderation-rbac-audit-assertions.sql
+
+      - name: Verify atomic moderation workflow end to end
+        env:
+          PG_CONTAINER_ID: ${{ steps.postgres-client.outputs.container_id }}
+        run: docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < database/tests/moderation-workflow-assertions.sql
+
+      - name: Verify all synthetic test records were rolled back
+        env:
+          PG_CONTAINER_ID: ${{ steps.postgres-client.outputs.container_id }}
+        run: docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < database/tests/ci-postflight.sql
