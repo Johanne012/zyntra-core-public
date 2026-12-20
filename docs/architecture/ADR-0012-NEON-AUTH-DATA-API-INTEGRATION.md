@@ -41,6 +41,7 @@ The Neon adapter must:
 - Forward that JWT as `Authorization: Bearer` to the Data API. Keep table/RPC allowlists and same-origin checks.
 - Implement public reads through a server endpoint using a Neon anonymous JWT. Anonymous access is read-only and restricted by explicit PostgreSQL grants/RLS.
 - Preserve the existing BFF client contract where practical so the UI and moderation screens do not need provider-specific logic.
+- The shared Neon email provider supports verification OTP rather than verification links. The browser UI and same-origin BFF therefore implement the Managed Better Auth Email OTP flow (`/email-otp/send-verification-otp` and `/email-otp/verify-email`). Do not change the shared provider to link mode.
 - Treat email verification and signup enablement as a separate release gate. Do not enable production signup until email delivery and browser verification are demonstrated.
 
 ## Compatibility requirements
