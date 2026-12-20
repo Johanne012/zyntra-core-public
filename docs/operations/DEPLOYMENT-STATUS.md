@@ -51,20 +51,20 @@ Other isolated validation branches remain present. Do not delete or repurpose th
 - PR: https://github.com/Johanne012/zyntra-core-public/pull/20
 - Branch: `release/neon-bff-candidate`
 - Base: `main`
-- Current inspected head: `cb3d63bb512a2a8bb33c680f6e4428bcf012fec7`
+- Current inspected head: `80ca71f6ac2651f9e1fddbd46b0935ca8e3606d5`
 - State: open, Draft. No merge or Production promotion.
 - CI workflows were corrected to fetch `github.event.pull_request.head.sha` rather than relying on the pull-request merge commit.
-- Exact-head workflow runs for `cb3d63bb512a2a8bb33c680f6e4428bcf012fec7`:
-  - Governance integrity: `50665829673` — success.
-  - Neon BFF validation: `50665829674` — success.
-  - Neon database validation: `50665829705` — success on PostgreSQL 17.11 and 18.7.
-  - Directory database validation: `50665829671` — success on PostgreSQL 17.11 and 18.7.
-- Job logs confirm each workflow fetched and checked out the exact PR head SHA `cb3d63bb512a2a8bb33c680f6e4428bcf012fec7`.
+- Exact-head workflow runs for `80ca71f6ac2651f9e1fddbd46b0935ca8e3606d5` (all four completed successfully):
+  - Governance integrity: `50665984984` — success.
+  - Neon BFF validation: `50665984996` — success.
+  - Neon database validation: `50665985040` — success on PostgreSQL 17.11 and 18.7.
+  - Directory database validation: `50665984982` — success on PostgreSQL 17.11 and 18.7.
+- Job logs confirm each workflow fetched and checked out the exact PR head SHA `80ca71f6ac2651f9e1fddbd46b0935ca8e3606d5`.
 - The Neon BFF runtime/security suite passed 22 tests; the live Neon anonymous Auth/Data API smoke check returned HTTP 200 for both allowed public tables.
 - The Governance integrity job ran the complete `apps/web/tests/*.test.mjs` suite, including accessibility checks for skip links, label associations, unique IDs, keyboard focus, reduced motion, and report live-region feedback.
 - The ten ordered Neon migrations and security/owner-isolation/moderation assertions passed on disposable PostgreSQL 17.11 and 18.7 runners. These are CI regression environments, not Production data.
 - The latest Vercel READY Preview deployment is `dpl_z4m56TLsp57gZE75nenYmfg3Jepr`, URL `https://zyntra-core-4cg2ymdit-zyntra.vercel.app`, source SHA `321bf13a9873827379de76fe45d84f450ae5de34`. It includes the current app-code changes, but is not the latest documentation/CI head.
-- Vercel reported a build-rate-limit failure for the newer PR head; no Preview deployment has been verified for `cb3d63bb512a2a8bb33c680f6e4428bcf012fec7`. No paid upgrade was purchased.
+- Vercel reported a build-rate-limit failure for the newer PR head; no Preview deployment has been verified for `80ca71f6ac2651f9e1fddbd46b0935ca8e3606d5`. No paid upgrade was purchased.
 
 ### Live Preview checks — READY deployment SHA `321bf13a9873827379de76fe45d84f450ae5de34`
 
