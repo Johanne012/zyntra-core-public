@@ -1,6 +1,6 @@
 # ZYNTRA deployment and database status
 
-Last live inspection: 2026-12-20 (UTC). This record distinguishes the current Production deployment from the Neon candidate Preview.
+Last live inspection: 2026-12-20 (UTC). This record distinguishes Production from the Neon candidate Preview. Reconcile this file against the exact-head CI and live Neon checks below before every release decision.
 
 ## Current Production deployment — unchanged
 
@@ -27,7 +27,7 @@ A dedicated Neon project named `ZYNTRA Production` exists:
 - PostgreSQL: 17
 - Default branch: `main` (`br-holy-rain-bhuurnx2`)
 
-The default branch currently contains the Neon Auth system schema only; the application directory schema, six private directory tables, and public directory views are **not** present there. Neon Auth is provisioned on this branch, but signup is disabled, email OTP is required, localhost origins are currently allowed, and the only trusted origin observed is the Production Vercel domain. The application BFF is not configured for Vercel Production. Do not treat this branch as a ready application database or enable signup.
+The default branch currently contains the Neon Auth system schema only; the application directory schema, six private directory tables, and public directory views are **not** present there. Neon Auth is provisioned on this branch. Email/password auth is enabled, public signup remains disabled, email OTP verification is required, localhost origins have now been disabled, and the only trusted origin is the Production Vercel domain. The application BFF is not configured for Vercel Production. The Neon shared email sender is configured, but no real recipient delivery or mailbox OTP verification has been proven. Do not treat this branch as a ready application database or enable signup.
 
 ## Isolated Neon validation branch
 
@@ -42,7 +42,7 @@ Observed objects:
 - Six private tables in `directory_private`: provider profiles, service listings, categories, moderator roles, reports, and moderation audit log.
 - Five public views: `directory_categories`, `directory_listings`, `my_provider_profiles`, `my_service_listings`, and `my_listing_reports`.
 - Four directory categories.
-- No real users, provider profiles, listings, reports, moderator assignments, or audit records.
+- No real users, provider profiles, listings, reports, moderator assignments, or audit records. A direct read-only query on 2026-12-20 returned 4 categories and zero provider profiles, listings, moderator roles, and reports.
 
 Other isolated validation branches remain present. Do not delete or repurpose them without a separate cleanup decision.
 
@@ -57,8 +57,10 @@ Other isolated validation branches remain present. Do not delete or repurpose th
   - Neon BFF validation: `50662452267` — success.
   - Neon database validation: `50662452274` — success.
   - Directory database validation: `50662452224` — success, PostgreSQL 17.11 and 18.7.
-- The follow-up documentation and design-token changes are on the same PR branch. Their new head must receive its own CI results before those changes are considered validated.
-- The latest inspected Preview build for the updated branch was still building at the time of this record; the earlier candidate deployment was READY.
+- Current inspected PR head: `2bf30605f0d6ec04a6dd9a0e319c76815b752feb` (PR #20 remains Draft/open).
+- Exact-head runs started for this head: Governance `50665498708` — success; Neon BFF `50665498677` — success; Neon DB `50665498698` — PostgreSQL 18.7 success and PostgreSQL 17.11 still running at last poll; Directory DB `50665498683` — PostgreSQL 18.7 success and PostgreSQL 17.11 still running at last poll.
+- The latest source changes include central design tokens, skip navigation, visible keyboard focus, reduced-motion handling, explicit label/control associations for listing reports, polite live feedback, and source-level accessibility regression tests.
+- No Vercel deployment record was found yet for the current exact head at the last check. The earlier Preview deployment must not be treated as deployment evidence for this newer SHA.
 
 ### Live Preview checks performed
 
@@ -85,7 +87,7 @@ Values were not decrypted or copied into this document. Keep all credentials out
 
 ## Health check
 
-The candidate now exposes `GET /health` through a same-origin readiness function. It verifies that Neon server configuration is present, obtains a server-side anonymous token, and performs a bounded public-category query. It returns only a generic `ok` or `not_ready` status with `Cache-Control: no-store`; no credentials or infrastructure details are returned. This endpoint can be polled by an external uptime monitor. No external monitor, alert routing, on-call owner, or incident paging integration is currently configured.
+The candidate source contains `GET /api/health`, implemented by `apps/web/api/health.js`. It verifies that Neon server configuration is present, obtains a server-side anonymous token, and performs a bounded public-category query with a four-second timeout. It returns only a generic `ok` or `not_ready` status with `Cache-Control: no-store`; no credentials or infrastructure details are returned. The source exists, but a successful HTTP response on the current exact Preview deployment has not yet been verified. No external monitor, alert routing, on-call owner, or incident paging integration is currently configured.
 
 ## Release blockers
 
@@ -97,6 +99,17 @@ The candidate now exposes `GET /health` through a same-origin readiness function
 6. Disable localhost origins on the Production Auth branch before real-user activation.
 7. Define tested monitoring, alert ownership, backup/restore, incident response, and rollback evidence.
 8. Re-run all required CI workflows on the final candidate SHA and confirm the corresponding Preview deployment is READY.
+
+
+## Real-environment verification — 2026-12-20 follow-up
+
+- Production Neon branch `main` was queried read-only: PostgreSQL 17.12; the `directory_private.service_categories` table and `public.directory_listings` view are absent. Only Neon Auth system tables exist. No production application migrations were run.
+- Isolated validation branch `neon-migration-live-validation` was queried read-only: PostgreSQL 17.12; all six directory private tables and five public views exist. Live row counts: four categories, zero provider profiles, zero listings, zero moderator roles, zero reports.
+- Production Neon Auth was read and its `allow_localhost` setting was changed from true to false. A subsequent read confirmed false. Production signup remains disabled; email verification remains required; the only trusted origin remains `https://zyntra-core.vercel.app`.
+- Neon Auth uses the shared Neon sender `auth@mail.myneon.app`. This is configuration evidence only; no real mailbox delivery or OTP verification is claimed. The test-email tool requires an explicitly user-supplied recipient address, which has not been provided.
+- Browser Use could not run because the connected Browser Use project reported insufficient credits. No browser E2E or visual accessibility audit is claimed.
+- The exact-head accessibility source regression test was added at `apps/web/tests/accessibility-source.test.mjs`. It checks unique IDs, static label targets, skip navigation, dynamic report labels/live region, moderation note accessible names, focus visibility, and reduced-motion support. This is a source regression check, not a substitute for assistive-technology or browser testing.
+- The current Preview URL is not considered verified for the current head until Vercel reports a deployment for SHA `2bf30605f0d6ec04a6dd9a0e319c76815b752feb` and the deployment is checked directly.
 
 ## Operational limits
 
