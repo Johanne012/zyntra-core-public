@@ -6,7 +6,7 @@ This roadmap is a sequence of evidence gates, not a promise of dates. A phase ad
 - [x] Define the first product as a global digital-services directory, not the full future ZYNTRA platform.
 - [x] Keep wallets, payments, crypto, trading, messaging, and autonomous agents out of the MVP.
 - [x] Use PR-based changes, exact-SHA CI, isolated database validation, and explicit production gates.
-- [ ] Consolidate the accepted scope, roadmap, API contract, and design tokens into the repository's canonical product documentation.
+- [x] Consolidate the accepted scope, roadmap, API contract, and design tokens into versioned repository documentation: `docs/product/MVP-SCOPE-AND-ACCEPTANCE.md`, this roadmap, `docs/architecture/NEON-BFF-API-CONTRACT-v1.md`, and `docs/design/DESIGN-SYSTEM.md`.
 
 Exit: product scope and acceptance criteria are versioned and match the implementation.
 
