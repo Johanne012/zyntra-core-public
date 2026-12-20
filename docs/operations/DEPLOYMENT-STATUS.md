@@ -51,20 +51,20 @@ Other isolated validation branches remain present. Do not delete or repurpose th
 - PR: https://github.com/Johanne012/zyntra-core-public/pull/20
 - Branch: `release/neon-bff-candidate`
 - Base: `main`
-- Current inspected head: `80ca71f6ac2651f9e1fddbd46b0935ca8e3606d5`
+- Current inspected head: `3a5c0ac9dad6053a275846a28fb274726c64d883`
 - State: open, Draft. No merge or Production promotion.
 - CI workflows were corrected to fetch `github.event.pull_request.head.sha` rather than relying on the pull-request merge commit.
-- Exact-head workflow runs for `80ca71f6ac2651f9e1fddbd46b0935ca8e3606d5` (all four completed successfully):
-  - Governance integrity: `50665984984` — success.
-  - Neon BFF validation: `50665984996` — success.
-  - Neon database validation: `50665985040` — success on PostgreSQL 17.11 and 18.7.
-  - Directory database validation: `50665984982` — success on PostgreSQL 17.11 and 18.7.
-- Job logs confirm each workflow fetched and checked out the exact PR head SHA `80ca71f6ac2651f9e1fddbd46b0935ca8e3606d5`.
+- Exact-head workflow runs for `3a5c0ac9dad6053a275846a28fb274726c64d883` (all four completed successfully; each fetched and checked out that exact SHA):
+  - Governance integrity: `50666101493` — success.
+  - Neon BFF validation: `50666101556` — success.
+  - Neon database validation: `50666101527` — success on PostgreSQL 17.11 and 18.7.
+  - Directory database validation: `50666101483` — success on PostgreSQL 17.11 and 18.7.
+- Job logs confirm each workflow fetched and checked out the exact PR head SHA `3a5c0ac9dad6053a275846a28fb274726c64d883`.
 - The Neon BFF runtime/security suite passed 22 tests; the live Neon anonymous Auth/Data API smoke check returned HTTP 200 for both allowed public tables.
 - The Governance integrity job ran the complete `apps/web/tests/*.test.mjs` suite, including accessibility checks for skip links, label associations, unique IDs, keyboard focus, reduced motion, and report live-region feedback.
 - The ten ordered Neon migrations and security/owner-isolation/moderation assertions passed on disposable PostgreSQL 17.11 and 18.7 runners. These are CI regression environments, not Production data.
 - The latest Vercel READY Preview deployment is `dpl_z4m56TLsp57gZE75nenYmfg3Jepr`, URL `https://zyntra-core-4cg2ymdit-zyntra.vercel.app`, source SHA `321bf13a9873827379de76fe45d84f450ae5de34`. It includes the current app-code changes, but is not the latest documentation/CI head.
-- Vercel reported a build-rate-limit failure for the newer PR head; no Preview deployment has been verified for `80ca71f6ac2651f9e1fddbd46b0935ca8e3606d5`. No paid upgrade was purchased.
+- Vercel reported a build-rate-limit failure for the newer PR head; no Preview deployment has been verified for `3a5c0ac9dad6053a275846a28fb274726c64d883`. No paid upgrade was purchased.
 
 ### Live Preview checks — READY deployment SHA `321bf13a9873827379de76fe45d84f450ae5de34`
 
@@ -74,6 +74,7 @@ The Vercel authenticated fetch was performed against the actual deployed URL:
 - `GET /moderation.html` → HTTP 200; skip navigation and main landmark are present.
 - `GET /moderation.js` → HTTP 200; moderation note controls have accessible names.
 - `GET /api/health` → HTTP 200 with `{"status":"ok"}`.
+- The Production custom domain `https://zyntra-core.vercel.app/` returned HTTP 200 for the homepage; this is still the older pre-Neon-BFF Production build.
 - `GET /api/directory?table=directory_categories...` → HTTP 200; four live Neon categories.
 - `GET /api/directory?table=directory_listings...` → HTTP 200; empty array.
 - `GET /api/neon-auth?action=session` without a cookie → HTTP 200; `{"user":null}`.
@@ -112,6 +113,7 @@ The candidate source exposes `GET /api/health` through `apps/web/api/health.js`.
 - Production Neon branch `main`: PostgreSQL 17.12; no `directory_private.service_categories` table and no `public.directory_listings` view. Only Neon Auth system tables exist. No application migrations were run.
 - Isolated Neon validation branch `neon-migration-live-validation`: PostgreSQL 17.12; six private tables and five public views exist. Direct read-only row counts: 4 categories, 0 provider profiles, 0 listings, 0 moderator roles, 0 reports, 0 audit rows.
 - Auth user counts are zero on both the validation and Production branches.
+- On the validation branch, live grants confirm anonymous and authenticated roles cannot SELECT private base provider tables; anonymous can SELECT the public listings view; authenticated can SELECT the owner-scoped profile view and execute the report-submission RPC; anonymous cannot execute the report RPC.
 - Production Neon Auth `allow_localhost` was changed from true to false and read back as false. Public signup remains disabled; OTP verification is required; trusted origin is `https://zyntra-core.vercel.app`.
 - Neon Auth shared email sender is configured, but delivery to a real inbox is not proven. The test-email tool requires an address supplied by the user.
 - The Vercel Preview deployment's actual health endpoint and public/private API responses were checked live as detailed above.
