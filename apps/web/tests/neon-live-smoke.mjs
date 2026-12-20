@@ -33,6 +33,6 @@ for (const table of ["directory_categories", "directory_listings"]) {
   assert.equal(response.status, 200, "Anonymous Data API read failed for " + table + ": HTTP " + response.status);
   const rows = await response.json();
   assert.ok(Array.isArray(rows), "Anonymous Data API response must be an array for " + table);
-  process.stdout.write(table + ": HTTP 200; rows=" + rows.length + "\\n");
+  process.stdout.write(table + ": HTTP 200; rows=" + rows.length + "\n");
 }
 process.stdout.write("Neon live anonymous Auth + Data API smoke test passed.\n");
