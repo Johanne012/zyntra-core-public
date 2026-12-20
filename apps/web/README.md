@@ -37,6 +37,11 @@ Dependency-light, mobile-first directory UI using Neon Managed Better Auth and N
 
 This MVP is a digital-services directory. It does not process payments, operate wallets or escrow, execute blockchain transactions, provide trading/derivatives, messaging, reviews, identity verification, or autonomous AI-agent decisions. Those capabilities require separate product, architecture, security, regulatory, and cost decisions.
 
+## Health and readiness
+
+- `GET /health` is a public, non-cacheable readiness check. It returns only `{\"status\":\"ok\"}` when server configuration is valid and the Neon anonymous token plus public categories query succeed; otherwise it returns HTTP 503 with a generic status.
+- The endpoint does not expose provider URLs, credentials, SQL errors, or database metadata. It is suitable for an external uptime monitor, but no external alerting service is currently configured.
+
 ## Verification
 
 The exact candidate SHA `922d42833d04f0c675749989ec1e9db7cd60e82f` passed governance, Neon BFF, Neon database, and directory database workflows. Subsequent documentation/design-token changes require their own exact-head CI results.
