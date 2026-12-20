@@ -35,6 +35,20 @@ module.exports=async function handler(req,res){
    const token=sessionCookie(r.response);if(token)setCookie(res,token);else if(action==="login")return send(res,502,{error:"Authentication session cookie missing"});
    return send(res,200,{user:r.data.user||r.data.session?.user||null,authenticated:!!token});
   }
+  if(action==="resend-verification"){
+   if(typeof body.email!=="string"||!body.email.includes("@"))return send(res,400,{error:"Invalid email"});
+   const r=await upstream(config,"/email-otp/send-verification-otp","POST",{email:body.email,type:"email-verification"},requestOrigin(req));
+   if(!r.response.ok)return send(res,r.response.status,{error:r.data.message||r.data.error||"Could not send verification code"});
+   return send(res,200,{ok:true});
+  }
+  if(action==="verify-email"){
+   if(typeof body.email!=="string"||!body.email.includes("@")||typeof body.otp!=="string"||!/^\\d{6}$/.test(body.otp))return send(res,400,{error:"Invalid verification code"});
+   const r=await upstream(config,"/email-otp/verify-email","POST",{email:body.email,otp:body.otp},requestOrigin(req));
+   if(!r.response.ok)return send(res,r.response.status,{error:r.data.message||r.data.error||"Email verification failed"});
+   const token=sessionCookie(r.response);if(token)setCookie(res,token);
+   const user=r.data.user||r.data.session?.user||null;
+   return send(res,200,{ok:true,user,authenticated:!!token});
+  }
   if(action==="logout"){let revoked=false;if(session){const r=await upstream(config,"/sign-out","POST",{},requestOrigin(req),session);revoked=r.response.ok}clearCookie(res);return send(res,200,{ok:true,revoked})}
   return send(res,404,{error:"Unknown action"});
  }catch{return send(res,502,{error:"Authentication service unavailable"})}
