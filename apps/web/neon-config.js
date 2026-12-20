@@ -1,22 +1,18 @@
 "use strict";
-
-function parseHttpsUrl(value, label, expectedPath) {
-  if (typeof value !== "string" || !value.trim()) throw new Error(label + " is required");
-  let parsed;
-  try { parsed = new URL(value); } catch { throw new Error(label + " must be a valid URL"); }
-  if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.search || parsed.hash) {
-    throw new Error(label + " must be an HTTPS URL without credentials, query, or fragment");
-  }
-  if (parsed.pathname.replace(/\/+$/, "") !== expectedPath) {
-    throw new Error(label + " has an unexpected path");
-  }
-  return parsed.toString().replace(/\/+$/, "");
+function parseEndpoint(value,label,path){
+ if(typeof value!=="string"||!value.trim())throw new Error(label+" is required");
+ let u;try{u=new URL(value)}catch{throw new Error(label+" must be a valid URL")}
+ if(u.protocol!=="https:"||u.username||u.password||u.search||u.hash)throw new Error(label+" must be HTTPS without credentials, query, or fragment");
+ if(u.pathname.replace(/\/+$/,"")!==path)throw new Error(label+" has an unexpected path");
+ return u.toString().replace(/\/+$/,"");
 }
-
-function getNeonConfig(env = process.env) {
-  const authBaseUrl = parseHttpsUrl(env.NEON_AUTH_BASE_URL, "NEON_AUTH_BASE_URL", "/zyntra/auth");
-  const dataApiUrl = parseHttpsUrl(env.NEON_DATA_API_URL, "NEON_DATA_API_URL", "/zyntra/rest/v1");
-  return Object.freeze({ authBaseUrl, dataApiUrl });
+function getNeonConfig(env=process.env){
+ return Object.freeze({authBaseUrl:parseEndpoint(env.NEON_AUTH_BASE_URL,"NEON_AUTH_BASE_URL","/zyntra/auth"),dataApiUrl:parseEndpoint(env.NEON_DATA_API_URL,"NEON_DATA_API_URL","/zyntra/rest/v1")});
 }
-
-module.exports = { getNeonConfig, parseHttpsUrl };
+function requestOrigin(req){
+ const host=req.headers.host,proto=String(req.headers["x-forwarded-proto"]||"https").split(",")[0].trim();
+ if(!host||!/^[a-z0-9.-]+(?::\d{1,5})?$/i.test(host)||!["https","http"].includes(proto))throw new Error("Invalid request host");
+ return proto+"://"+host;
+}
+function sameOrigin(req){try{return typeof req.headers.origin==="string"&&req.headers.origin===requestOrigin(req)}catch{return false}}
+module.exports={getNeonConfig,parseEndpoint,requestOrigin,sameOrigin};
