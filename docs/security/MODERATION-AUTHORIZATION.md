@@ -1,13 +1,14 @@
 # Moderation Authorization and Audit Foundation
 
-Status: database authorization and audit foundation applied to the dedicated Staging project; no moderator is assigned and no moderation UI is enabled.
+Status: database authorization and audit foundation applied to the dedicated Staging project; bilingual moderation UI and HttpOnly BFF are implemented on PR #16 preview. No moderator is assigned.
 
 ## Authorization model
 
 - `directory_private.moderator_roles` is the source of truth for trusted operator assignments.
 - Roles are `moderator` and `admin`. A database owner provisions or revokes assignments out of band; ordinary users have no table grants and explicit deny-all RLS policies prevent self-assignment.
 - Authorization checks use the authenticated subject (`auth.uid()`) against this table at call time. No user-editable `user_metadata` or stale JWT role claim is trusted.
-- Keep `directory_private` out of the Supabase Data API exposed-schema list. The live exposed-schema setting must be verified separately in the Dashboard; this migration does not change it.
+- Keep `directory_private` out of the Supabase Data API exposed-schema list. The live exposed-schema setting remains UNVERIFIED because the connected Supabase tools do not expose that project setting.
+- Additional Staging hardening: `USAGE` on `directory_private` has been revoked from `anon`; verification query confirms `anon_usage=false` and `authenticated_usage=true`. All internal tables deny direct `anon` and `authenticated` table privileges, with RLS enabled.
 
 ## RPC boundary
 
@@ -49,11 +50,13 @@ Do not execute this with a publishable key or from browser code. Revoke access b
 - Audit UPDATE and DELETE were rejected.
 - All synthetic Auth users, role rows, and audit fixtures were rolled back; the final database counts were zero.
 - Supabase Security Advisor returned no lints after the explicit deny-all policies were added.
+- After revoking schema `USAGE` from `anon`, the live privilege query returned `anon_usage=false`, `authenticated_usage=true`; Security Issues returned zero findings and Security Advisor returned no lints.
 
 ## Release gates / known limitations
 
-- This migration is not an admin UI and does not make the site private.
-- Verify that `directory_private` remains absent from the Data API exposed schemas.
-- A moderator/admin must be provisioned before the queue can be used. At the time of Staging verification, the Auth user count was zero, so no real operator account could be assigned.
-- Full browser-to-database behavioral testing with real Auth accounts, BFF/HttpOnly sessions, MFA policy, rate limits, and an operator workflow remain launch gates.
-- The first version has no separate moderator-management UI; operator assignment remains a database-owner operation.
+- The moderation page is implemented at `/moderation.html` on the PR #16 preview; the page itself is not an access-control boundary. Database RPC checks are authoritative.
+- Verify that `directory_private` remains absent from the Data API exposed schemas through Supabase Dashboard/API; this specific setting is still UNVERIFIED.
+- A moderator/admin must be provisioned before the queue can be used. Staging has zero Auth users, so no real operator account is assigned.
+- Browser integration with a real signup, email confirmation, login, PKCE callback, refresh rotation, and logout remains UNVERIFIED. CI now includes deterministic mocked runtime tests for login, PKCE callback and cookie flags.
+- Supabase Auth Site URL and Redirect URL allow-list must include the preview/production callback URL before email confirmation works. Connected Supabase tools do not expose those Auth URL settings.
+- MFA policy and notifications remain deferred; operator assignment stays a database-owner operation.
