@@ -75,6 +75,6 @@ The Data API exposed-schema setting remains UNVERIFIED; SQL role/schema grants d
 - Moderation queue and status-change RPCs enforce moderator roles in the database; audit reads enforce admin roles.
 - Staging currently has zero Auth users, zero moderator roles, zero provider profiles, and zero service listings. Four service categories are seeded. No moderator/admin account is provisioned.
 - The connected Supabase organization is on the Free plan and has exactly two active projects: `ZYNTRA Staging` and the unrelated legacy `ZYNTRA business`. Do not repurpose or pause either project. A dedicated Production project requires an organization/plan cost decision.
-- PR #16 remains open and unmerged; no Production migration, Production environment variable, Production deployment, moderator/admin role assignment, or SSO/protection change has been made.
+- PR #16 remains open and unmerged; no new Production migration, Production environment variable, or Production deployment from this PR has been made. No moderator/admin role assignment or SSO/protection change has been made.
 
 This record describes observed state, not a production-readiness certification.
