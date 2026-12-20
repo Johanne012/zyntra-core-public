@@ -18,6 +18,8 @@ window.createZyntraBffClient=()=>({
   async getSession(){const r=await request("/api/neon-auth?action=session");return {data:{session:r.data?.user?{user:r.data.user}:null},error:r.error}},
   async signUp({email,password,name}){const r=await request("/api/neon-auth?action=signup",{method:"POST",body:JSON.stringify({email,password,name})});return {data:{user:r.data?.user||null,session:r.data?.authenticated?{user:r.data.user}:null},error:r.error}},
   async signInWithPassword({email,password}){const r=await request("/api/neon-auth?action=login",{method:"POST",body:JSON.stringify({email,password})});return {data:{user:r.data?.user||null},error:r.error}},
+  async verifyEmail({email,otp}){const r=await request("/api/neon-auth?action=verify-email",{method:"POST",body:JSON.stringify({email,otp})});return {data:{user:r.data?.user||null,session:r.data?.authenticated?{user:r.data.user}:null},error:r.error}},
+  async resendVerificationOtp({email}){return request("/api/neon-auth?action=resend-verification",{method:"POST",body:JSON.stringify({email})})},
   async signOut(){return request("/api/neon-auth?action=logout",{method:"POST",body:"{}"})},
   onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}}
  }
