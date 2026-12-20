@@ -23,7 +23,7 @@ module.exports=async function handler(req,res){
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),4000);
     try{
-      const token=await anonymousToken(config,origin);
+      const token=await anonymousToken(config,origin,controller.signal);
       const response=await fetch(config.dataApiUrl+"/directory_categories?select=id&limit=1",{
         headers:{Authorization:"Bearer "+token,Accept:"application/json"},
         signal:controller.signal
