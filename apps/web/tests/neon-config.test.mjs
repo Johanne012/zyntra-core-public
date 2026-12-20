@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import config from "../neon-config.js";
-const { getNeonConfig, parseHttpsUrl } = config;
+const { getNeonConfig, parseEndpoint } = config;
 
 const valid = {
   NEON_AUTH_BASE_URL: "https://auth.example.neon.tech/zyntra/auth",
@@ -22,7 +22,7 @@ test("rejects missing Neon endpoint configuration", () => {
 });
 
 test("rejects non-HTTPS endpoints", () => {
-  assert.throws(() => parseHttpsUrl("http://auth.example.neon.tech/zyntra/auth", "AUTH", "/zyntra/auth"), /HTTPS/);
+  assert.throws(() => parseEndpoint("http://auth.example.neon.tech/zyntra/auth", "AUTH", "/zyntra/auth"), /HTTPS/);
 });
 
 test("rejects credentials, query strings, and fragments", () => {
@@ -31,15 +31,15 @@ test("rejects credentials, query strings, and fragments", () => {
     "https://auth.example.neon.tech/zyntra/auth?token=secret",
     "https://auth.example.neon.tech/zyntra/auth#fragment"
   ]) {
-    assert.throws(() => parseHttpsUrl(url, "AUTH", "/zyntra/auth"), /HTTPS URL/);
+    assert.throws(() => parseEndpoint(url, "AUTH", "/zyntra/auth"), /HTTPS URL/);
   }
 });
 
 test("rejects a wrong database or service path", () => {
-  assert.throws(() => parseHttpsUrl("https://auth.example.neon.tech/other/auth", "AUTH", "/zyntra/auth"), /unexpected path/);
-  assert.throws(() => parseHttpsUrl("https://data.example.neon.tech/zyntra/rest", "DATA", "/zyntra/rest/v1"), /unexpected path/);
+  assert.throws(() => parseEndpoint("https://auth.example.neon.tech/other/auth", "AUTH", "/zyntra/auth"), /unexpected path/);
+  assert.throws(() => parseEndpoint("https://data.example.neon.tech/zyntra/rest", "DATA", "/zyntra/rest/v1"), /unexpected path/);
 });
 
 test("rejects malformed URLs", () => {
-  assert.throws(() => parseHttpsUrl("not a url", "AUTH", "/zyntra/auth"), /valid URL/);
+  assert.throws(() => parseEndpoint("not a url", "AUTH", "/zyntra/auth"), /valid URL/);
 });
