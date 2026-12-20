@@ -1,7 +1,8 @@
 "use strict";
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const { getNeonConfig, parseHttpsUrl } = require("../neon-config.js");
+import test from "node:test";
+import assert from "node:assert/strict";
+import config from "../neon-config.js";
+const { getNeonConfig, parseHttpsUrl } = config;
 
 const valid = {
   NEON_AUTH_BASE_URL: "https://auth.example.neon.tech/zyntra/auth",
