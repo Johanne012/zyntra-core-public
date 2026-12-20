@@ -113,6 +113,16 @@ jobs:
           PG_CONTAINER_ID: ${{ steps.postgres-client.outputs.container_id }}
         run: docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < database/tests/moderation-workflow-assertions.sql
 
+      - name: Verify provider and listing owner isolation
+        env:
+          PG_CONTAINER_ID: ${{ steps.postgres-client.outputs.container_id }}
+        run: docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < database/tests/provider-owner-isolation-assertions.sql
+
+      - name: Verify five-per-day listing report rate limit
+        env:
+          PG_CONTAINER_ID: ${{ steps.postgres-client.outputs.container_id }}
+        run: docker exec -i "$PG_CONTAINER_ID" psql -U postgres -d zyntra_directory_test -X -v ON_ERROR_STOP=1 < database/tests/listing-report-rate-limit-behavior.sql
+
       - name: Verify all synthetic test records were rolled back
         env:
           PG_CONTAINER_ID: ${{ steps.postgres-client.outputs.container_id }}
