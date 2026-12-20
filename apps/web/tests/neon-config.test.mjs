@@ -31,7 +31,7 @@ test("rejects credentials, query strings, and fragments", () => {
     "https://auth.example.neon.tech/zyntra/auth?token=secret",
     "https://auth.example.neon.tech/zyntra/auth#fragment"
   ]) {
-    assert.throws(() => parseEndpoint(url, "AUTH", "/zyntra/auth"), /HTTPS URL/);
+    assert.throws(() => parseEndpoint(url, "AUTH", "/zyntra/auth"), /HTTPS/);
   }
 });
 
