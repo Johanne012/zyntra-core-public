@@ -45,6 +45,6 @@ Status: documents the current visual language and establishes tokens for increme
 - Reduced motion and zoom/reflow behavior are checked.
 - A browser screenshot and test report are attached to the release evidence; static source inspection alone does not prove visual correctness.
 
-## Current gap
+## Current implementation and remaining gap
 
-The current stylesheet contains the documented colors/radii but still uses several literal values rather than a fully centralized token layer. The current preview is not yet supported by a completed accessibility or cross-browser visual test report.
+The stylesheet now centralizes the core brand colors, surface/canvas/border colors, control/card/panel radii, and focus ring as CSS custom properties. A Node regression test verifies token definitions and key component consumption. This is a source-level consistency check, not a substitute for measured contrast, keyboard testing, responsive browser checks, or cross-browser visual review; those remain release evidence requirements.
